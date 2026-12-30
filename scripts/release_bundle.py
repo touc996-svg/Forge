@@ -28,27 +28,109 @@ def canonical(value):
     return json.dumps(value,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
 
 
-def image_id(path):
-    # Verify image config content, not just the archive-provided filename/tag.
-    with tarfile.open(path,"r:*") as archive:
-        manifest_file=archive.extractfile("manifest.json")
-        if manifest_file is None:
-            raise ValueError("Docker archive manifest missing")
-        records=json.loads(manifest_file.read(1024*1024))
-        if not isinstance(records,list) or len(records)!=1:
+def image_id(path, expected=None):
+    """Bind the scanned identity to the archived runtime, including OCI indexes."""
+    with tarfile.open(path, "r:*") as archive:
+        members = {}
+        for member in archive.getmembers():
+            if member.isfile():
+                if member.name in members:
+                    raise ValueError("Duplicate archive member")
+                members[member.name] = member
+
+        def file_bytes(name, limit=4 * 1024 * 1024):
+            member = members.get(name)
+            if member is None or member.size > limit:
+                raise ValueError("Missing or oversized archive metadata")
+            return archive.extractfile(member).read()
+
+        records = json.loads(file_bytes("manifest.json"))
+        if not isinstance(records, list) or len(records) != 1:
             raise ValueError("Exactly one image is required")
-        config_name=records[0]["Config"]
-        member=archive.getmember(config_name)
-        if not member.isfile() or member.size>4*1024*1024:
-            raise ValueError("Invalid image config")
-        config=archive.extractfile(member).read()
-        return "sha256:"+hashlib.sha256(config).hexdigest()
+        config_name = records[0]["Config"]
+        config = file_bytes(config_name)
+        config_id = "sha256:" + hashlib.sha256(config).hexdigest()
+        if expected is None or expected == config_id:
+            return config_id
+
+        if not isinstance(expected, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", expected):
+            raise ValueError("Invalid scanned image identity")
+
+        # Docker's containerd image store can report an OCI index digest
+        # instead of the traditional image config digest. Verify the entire
+        # descriptor chain and require exactly one matching runnable image.
+        index = json.loads(file_bytes("index.json"))
+        roots = index.get("manifests")
+        if not isinstance(roots, list) or len(roots) != 1 or roots[0].get("digest") != expected:
+            raise ValueError("Scanned identity does not match OCI archive root")
+        cache = set()
+
+        def blob(descriptor, metadata=False):
+            identity = descriptor.get("digest")
+            size = descriptor.get("size")
+            if not isinstance(identity, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", identity):
+                raise ValueError("Invalid OCI descriptor digest")
+            name = "blobs/sha256/" + identity.split(":", 1)[1]
+            member = members.get(name)
+            if member is None or type(size) is not int or size != member.size:
+                raise ValueError("Missing or mismatched OCI blob")
+            if identity not in cache:
+                with archive.extractfile(member) as stream:
+                    actual = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+                if actual != identity:
+                    raise ValueError("OCI blob digest mismatch")
+                cache.add(identity)
+            return json.loads(file_bytes(name)) if metadata else name
+
+        runtimes = []
+
+        def visit(descriptor, depth=0):
+            if depth > 4:
+                raise ValueError("Excessive OCI index depth")
+            document = blob(descriptor, metadata=True)
+            media = descriptor.get("mediaType")
+            if document.get("schemaVersion") != 2:
+                raise ValueError("Unsupported OCI schema")
+            if media in (
+                "application/vnd.oci.image.index.v1+json",
+                "application/vnd.docker.distribution.manifest.list.v2+json",
+            ):
+                children = document.get("manifests")
+                if not isinstance(children, list) or not children:
+                    raise ValueError("Empty OCI index")
+                for child in children:
+                    visit(child, depth + 1)
+                return
+            if media not in (
+                "application/vnd.oci.image.manifest.v1+json",
+                "application/vnd.docker.distribution.manifest.v2+json",
+            ):
+                raise ValueError("Unsupported OCI manifest type")
+            config_descriptor = document["config"]
+            blob(config_descriptor, metadata=True)
+            layers = [blob(layer) for layer in document["layers"]]
+            annotations = descriptor.get("annotations") or {}
+            platform = descriptor.get("platform") or {}
+            if annotations.get("vnd.docker.reference.type") == "attestation-manifest":
+                if platform.get("os") != "unknown" or platform.get("architecture") != "unknown":
+                    raise ValueError("Invalid attestation platform")
+                return
+            runtimes.append((config_descriptor["digest"], layers))
+
+        visit(roots[0])
+        if runtimes != [(config_id, records[0]["Layers"])]:
+            raise ValueError("OCI runtime does not match Docker archive manifest")
+        return expected
 
 
 def inspect(root):
     hashes={name:digest(root/name) for name in FILES}
-    identity=image_id(root/"image.tar")
-    if verify_scan(json.loads((root/"scan.json").read_text()),identity):
+    scan=json.loads((root/"scan.json").read_text())
+    metadata=scan.get("Metadata")
+    if not isinstance(metadata,dict) or not metadata.get("ImageID"):
+        raise ValueError("Missing image identity")
+    identity=image_id(root/"image.tar",metadata["ImageID"])
+    if verify_scan(scan,identity):
         raise ValueError("HIGH or CRITICAL findings block candidate")
     sbom=json.loads((root/"sbom.json").read_text())
     if sbom.get("bomFormat")!="CycloneDX" or not isinstance(sbom.get("components"),list) or not sbom["components"]:
