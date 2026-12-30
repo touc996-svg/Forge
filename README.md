@@ -23,6 +23,19 @@ FORGE is an independently developed, local-first internal developer platform for
 
 The signed local release candidate is bound to source commit [`79f41ff`](https://github.com/touc996-svg/forge-devops-platform/commit/79f41ffe052118d3ffbd6b8691b2ce1707f93844). The integrated suite was recorded before the four additional OCI tests; those tests were validated separately.
 
+### Public staging acceptance — December 30, 2026
+
+[Live FORGE staging workspace](https://forge-enterprise-demo.onrender.com) · Render Free web service · isolated Neon Free PostgreSQL database.
+
+The deployed source is commit [`0414630`](https://github.com/touc996-svg/forge-devops-platform/commit/04146307eaa557e931dfa68d20b05ebc234c6e6b). The project owner ran the final HTTPS acceptance checks from macOS after configuration fixes: **20/20 passed, 0 failed**.
+
+- Health and readiness returned HTTP 200; unauthenticated access to the identity endpoint returned HTTP 401.
+- Authenticated identity, registry, budget, plans, catalog, audit, infrastructure jobs, profiles, inventory, modules, service records, service graph, workflows, and planning reservation queries returned HTTP 200.
+- Audit-chain validity and the exact 50 feature / 250 capability definition counts passed.
+- The staging database uses a dedicated runtime role without PostgreSQL superuser or BYPASSRLS privileges; database connectivity uses verified TLS.
+
+This is read-only API smoke and content acceptance, not independent verification of all 250 capability implementations. Sign-in requires a privately issued operator session token. No live cloud-provider credentials, infrastructure execution worker, or paid services were activated. The staging infrastructure directory is ephemeral, and the separately signed local ARM64 candidate does not attest to Render's build. Production release gates remain open.
+
 ### Engineering highlights
 
 - Governed Terraform and Ansible execution with independent approvals, persistent jobs, drift checks, and encrypted state protection.
