@@ -328,16 +328,16 @@ class Governance:
                 k: actor[k] for k in ("id", "tenant", "project", "name", "role")
             }, token
 
-    def insert_session(self, tx, digest, actor, expires):
+    def insert_session(self, tx, digest, actor, expires, kind="issued"):
         if tx.pg:
             tx.execute(
-                "INSERT INTO sessions(digest,identity_id,expires,tenant,project) VALUES(?,?,?,?,?)",
-                (digest, actor["id"], expires, *scope(actor)),
+                "INSERT INTO sessions(digest,identity_id,expires,tenant,project,kind) VALUES(?,?,?,?,?,?)",
+                (digest, actor["id"], expires, *scope(actor), kind),
             )
         else:
             tx.execute(
-                "INSERT INTO sessions(digest,identity_id,expires) VALUES(?,?,?)",
-                (digest, actor["id"], expires),
+                "INSERT INTO sessions(digest,identity_id,expires,kind) VALUES(?,?,?,?)",
+                (digest, actor["id"], expires, kind),
             )
 
     def auth(self, tx, token, roles=None, step=False):
@@ -345,7 +345,7 @@ class Governance:
             fail(401, "Authentication required")
         tx.auth_lookup(sha(token))
         actor = tx.one(
-            "SELECT i.*,s.expires,s.stepped,s.digest AS session_digest FROM identities i JOIN sessions s ON i.id=s.identity_id WHERE s.digest=?",
+            "SELECT i.*,s.expires,s.stepped,s.kind AS session_kind,s.digest AS session_digest FROM identities i JOIN sessions s ON i.id=s.identity_id WHERE s.digest=?",
             (sha(token),),
         )
         if not actor or actor["revoked"] or actor["expires"] <= now():
@@ -356,6 +356,35 @@ class Governance:
             fail(403, "Recent password step-up required")
         tx.set_scope(*scope(actor))
         return actor
+
+    def connect_browser(self, token):
+        """Exchange an issued credential for an independently revocable browser session."""
+        with self.db.transaction() as tx:
+            actor = self.auth(tx, token)
+            if actor["session_kind"] != "issued":
+                fail(403, "An operator-issued session token is required")
+            tx.execute(
+                "DELETE FROM sessions WHERE identity_id=? AND kind='browser' AND expires<=?",
+                (actor["id"], now()),
+            )
+            browser_token = secrets.token_urlsafe(32)
+            expires = min(actor["expires"], now() + 3600)
+            self.insert_session(tx, sha(browser_token), actor, expires, "browser")
+            self.audit(tx, actor, "session.browser_connected", {})
+            return {"token": browser_token, "expires": expires}
+
+    def disconnect_browser(self, token):
+        """Revoke only the active browser session, not the operator-issued credential."""
+        with self.db.transaction() as tx:
+            actor = self.auth(tx, token)
+            if actor["session_kind"] != "browser":
+                fail(403, "An active browser session is required")
+            tx.execute(
+                "DELETE FROM sessions WHERE digest=? AND identity_id=? AND kind='browser'",
+                (actor["session_digest"], actor["id"]),
+            )
+            self.audit(tx, actor, "session.browser_disconnected", {})
+            return {"revoked": True}
 
     def step_up(self, token, password):
         denied = False

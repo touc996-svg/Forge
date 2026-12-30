@@ -1,6 +1,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
-let token = "", identity = null, registry = null;
+let token = "", identity = null, registry = null, generation = 0;
 const samples = {
   "network.firewall.evaluate": {rules:[{direction:"ingress",cidr:"10.0.0.0/24",protocol:"tcp",from_port:443,to_port:443}]},
   "operations.runbook.execute": {name:"",version:1,digest:""},
@@ -20,14 +20,38 @@ const samples = {
 };
 function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
 function report(text){$("notice").textContent=text}
-async function api(path,method="GET",body){
-  const response=await fetch("/api/v1/enterprise"+path,{method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+async function request(path,credential,method="GET",body,signal){
+  const response=await fetch("/api/v1/enterprise"+path,{method,headers:{"Authorization":"Bearer "+credential,"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",signal});
   const data=await response.json();
-  if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"Request rejected");
+  if(!response.ok){const error=Error(typeof data.detail==="string"?data.detail:"Request rejected");error.status=response.status;throw error}
   return data;
 }
-function safe(fn){return async event=>{event?.preventDefault();try{await fn()}catch(e){report(e.message);if(!identity)alert(e.message)}}}
-function reset(){for(const id of ["backup-result","predictive-result","mapping-result","workflow-results","reserve-results","graph-results","evidence-results"])$(id).replaceChildren();$("engineering-result").replaceChildren();$("final-panel").hidden=true;$("final-records").replaceChildren();$("final-cost").replaceChildren();$("devops-result").replaceChildren();$("devops-profile").replaceChildren();$("tls-result").replaceChildren();$("tls-profile").replaceChildren();$("kube-profile").replaceChildren();$("kube-result").replaceChildren();$("dora-result").replaceChildren();$("compliance-result").replaceChildren();$("final-data").value="";$("final-name").value="";$("final-version").value="0";$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
+async function api(path,method="GET",body){
+  const active=generation, credential=token;
+  if(!credential)throw new DOMException("Session ended","AbortError");
+  try{
+    const result=await request(path,credential,method,body);
+    if(active!==generation)throw new DOMException("Session ended","AbortError");
+    return result;
+  }catch(error){
+    if(active!==generation)throw new DOMException("Session ended","AbortError");
+    if(error.status===401 && path!=="/step-up"){reset();$("signin-notice").textContent="Session expired or revoked. Connect again."}
+    throw error;
+  }
+}
+function safe(fn){return async event=>{event?.preventDefault();const active=generation;try{await fn()}catch(e){if(e.name==="AbortError"||active!==generation)return;if(identity)report(e.message);else $("signin-notice").textContent=e.message}}}
+function reset(){
+  // Clear access and make sign-in visible first, independent of optional panels.
+  generation++;token="";identity=null;registry=null;
+  $("workspace").hidden=true;$("signin").hidden=false;$("identity").textContent="Signed out";
+  $("signin-notice").textContent="";$("nav").replaceChildren();$("scope").textContent="";
+  $("notice").textContent="";$("budget").textContent="";
+  for(const form of document.querySelectorAll("form"))form.reset();
+  for(const id of ["plans","catalog","audit","feature","backup-result","predictive-result","mapping-result","workflow-results","reserve-results","graph-results","evidence-results","engineering-result","final-records","final-cost","devops-result","devops-profile","tls-result","tls-profile","kube-profile","kube-result","dora-result","compliance-result","infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id)?.replaceChildren();
+  $("token").value="";$("password").value="";$("infra-password").value="";
+  $("action").onchange();$("infra-action").onchange();$("final-kind").onchange();
+  overview();
+}
 function overview(){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
 function feature(f){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
 function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);const infra=el("button","Infrastructure execution");infra.onclick=safe(async()=>{ $("final-panel").hidden=true;$("heading").textContent="Infrastructure execution";$("operations").hidden=true;$("feature").hidden=true;$("infra-panel").hidden=false;$("infra-submit").hidden=!["operator","admin"].includes(identity.role);$("module-form").hidden=identity.role!=="admin";if(!$("infra-params").value)$("infra-action").onchange();await infraRefresh()});nav.append(infra);const final=el("button","Governed records");final.onclick=safe(async()=>{$("heading").textContent="Governed records";$("operations").hidden=true;$("infra-panel").hidden=true;$("feature").hidden=true;$("final-panel").hidden=false;$("final-submit").hidden=!["operator","admin"].includes(identity.role);if(!$("final-data").value)$("final-kind").onchange();await finalRefresh()});nav.append(final);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
@@ -39,13 +63,50 @@ async function refresh(){
   $("plans").replaceChildren();
   if(!plans.length)$("plans").append(el("p","No submitted plans."));
   for(const p of plans){const row=el("div","");row.className="record";row.append(el("strong",p.action+" · "+p.status),el("pre",JSON.stringify({id:p.id,digest:p.digest,environment:p.environment,review:p.review,result:p.result},null,2)));
-    const actions=[];if(p.status==="pending"&&p.requester!==identity.id&&["approver","admin"].includes(identity.role))actions.push("approve");if(p.status==="approved"&&p.requester===identity.id)actions.push("execute");if(["approved","pending"].includes(p.status)&&(p.requester===identity.id||identity.role==="admin"))actions.push("cancel");
+    const actions=[];if(p.status==="pending"&&p.requester!==identity.id&&["approver","admin"].includes(identity.role)&&(p.environment!=="staging"||identity.role==="admin"))actions.push("approve");if(p.status==="approved"&&p.requester===identity.id&&["operator","admin"].includes(identity.role))actions.push("execute");if(["approved","pending"].includes(p.status)&&["operator","admin"].includes(identity.role)&&(p.requester===identity.id||identity.role==="admin"))actions.push("cancel");
     for(const verb of actions){const b=el("button",verb);b.onclick=safe(async()=>{await api("/plans/"+p.id+"/"+verb,"POST",{digest:p.digest});report("Plan "+verb+" completed");await refresh()});row.append(b)}$("plans").append(row);}
   $("catalog").replaceChildren(el("pre",catalog.length?JSON.stringify(catalog,null,2):"No registered services."));
   $("audit").replaceChildren(el("p",(audit.valid?"HMAC chain verified":"Audit chain integrity failure")+" · "+audit.count+" stored events"),el("pre",JSON.stringify(audit.events,null,2)));
 }
-$("login").onsubmit=safe(async()=>{token=$("token").value.trim();$("token").value="";try{identity=await api("/me");registry=await api("/registry")}catch(e){reset();throw e}$("signin").hidden=true;$("workspace").hidden=false;$("identity").textContent=identity.name+" · "+identity.role;$("scope").textContent=identity.tenant+" / "+identity.project;$("budgetForm").hidden=identity.role!=="admin";$("proposal").hidden=!["operator","admin"].includes(identity.role);menu();overview();await refresh()});
-$("disconnect").onclick=reset;$("reload").onclick=safe(refresh);
+$("login").onsubmit=async event=>{
+  event.preventDefault();
+  if($("connect").disabled)return;
+  $("connect").disabled=true;$("signin-notice").textContent="Connecting…";
+  const active=++generation, issued=$("token").value.trim();$("token").value="";
+  let browserToken="";
+  try{
+    const session=await request("/session/connect",issued,"POST");
+    browserToken=session.token;
+    if(active!==generation)throw new DOMException("Session ended","AbortError");
+    token=browserToken;
+    const [me, features]=await Promise.all([api("/me"),api("/registry")]);
+    if(active!==generation)throw new DOMException("Session ended","AbortError");
+    identity=me;registry=features;
+    $("identity").textContent=identity.name+" · "+identity.role;
+    $("scope").textContent=identity.tenant+" / "+identity.project;
+    const canRequest=["operator","admin"].includes(identity.role);
+    $("budgetForm").hidden=identity.role!=="admin";$("proposal").hidden=!canRequest;
+    $("proposal-permission").hidden=canRequest;
+    $("proposal-permission").textContent=identity.role==="approver"?"Approver access: review pending independent approvals below. Connect as an operator to request or execute plans.":"Viewer access: read-only. Connect as an operator to request plans.";
+    menu();overview();await refresh();
+    $("signin").hidden=true;$("workspace").hidden=false;
+  }catch(e){
+    if(active===generation){reset();$("signin-notice").textContent=e.message}
+    if(browserToken)try{await request("/session/disconnect",browserToken,"POST")}catch{}
+  }finally{$("connect").disabled=false}
+};
+$("disconnect").onclick=async()=>{
+  const credential=token;
+  reset();$("connect").disabled=true;
+  $("signin-notice").textContent="Disconnecting…";
+  try{
+    if(credential)await request("/session/disconnect",credential,"POST",undefined,AbortSignal.timeout(10000));
+    $("signin-notice").textContent="Disconnected. Connect with another issued token.";
+  }catch(e){
+    $("signin-notice").textContent=e.status===401?"Session already expired. Connect again.":"Browser signed out. Server revocation could not be confirmed; the browser session expires automatically.";
+  }finally{$("connect").disabled=false;$("token").focus()}
+};
+$("reload").onclick=safe(refresh);
 $("step").onsubmit=safe(async()=>{const password=$("password").value;$("password").value="";await api("/step-up","POST",{password});report("Step-up verified for five minutes")});
 $("budgetForm").onsubmit=safe(async()=>{await api("/budget","PUT",{limit_cents:Number($("limit").value)});report("Budget saved");await refresh()});
 $("action").onchange=()=>{$("params").value=JSON.stringify(samples[$("action").value],null,2)};

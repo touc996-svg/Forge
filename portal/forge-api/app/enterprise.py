@@ -70,6 +70,16 @@ def me(token: Token, service: Service):
     return service.me(token)
 
 
+@router.post("/session/connect")
+def connect_browser(token: Token, service: Service):
+    return service.connect_browser(token)
+
+
+@router.post("/session/disconnect")
+def disconnect_browser(token: Token, service: Service):
+    return service.disconnect_browser(token)
+
+
 @router.post("/step-up")
 def step_up(body: Step, token: Token, service: Service):
     return service.step_up(token, body.password)

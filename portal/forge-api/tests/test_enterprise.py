@@ -555,3 +555,92 @@ def test_offline_session_rotation(setup):
     assert request(setup, "GET", "/me", "operator").status_code == 401
     actors["operator"] = (identity, token)
     assert request(setup, "GET", "/me", "operator").status_code == 200
+
+
+def test_browser_disconnect_revokes_only_active_session(setup):
+    client, service, actors = setup
+    budget(setup)
+    plan = propose(setup)
+    approve(setup, plan)
+    step(setup, "operator")
+    assert request(setup, "POST", "/session/connect", None).status_code == 401
+    assert request(setup, "POST", "/session/disconnect").status_code == 403
+    issued = actors["operator"][1]
+    result = request(setup, "POST", "/session/connect")
+    assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+    browser = result.json()["token"]
+    assert browser != issued
+    headers = {"Authorization": "Bearer " + browser}
+
+    def use(method, path, body=None):
+        return client.request(
+            method, "/api/v1/enterprise" + path, headers=headers, json=body
+        )
+
+    assert use("GET", "/me").json()["role"] == "operator"
+    assert use("POST", "/session/connect").status_code == 403
+    assert (
+        use(
+            "POST", f"/plans/{plan['id']}/execute", {"digest": plan["digest"]}
+        ).status_code
+        == 403
+    )
+    assert use("POST", "/step-up", {"password": PASSWORD}).status_code == 200
+    assert use("POST", "/session/disconnect").json() == {"revoked": True}
+    assert use("GET", "/me").status_code == 401
+    assert (
+        use(
+            "POST", f"/plans/{plan['id']}/execute", {"digest": plan["digest"]}
+        ).status_code
+        == 401
+    )
+    assert service.me(issued)["role"] == "operator"
+    assert request(setup, "POST", "/session/connect").json()["token"] != browser
+    assert "session.browser_disconnected" in str(request(setup, "GET", "/audit").json())
+    assert browser not in str(request(setup, "GET", "/audit").json())
+
+
+def test_browser_role_and_parent_rotation(setup):
+    client, service, _actors = setup
+    budget(setup)
+    plan = propose(setup)
+    token = request(setup, "POST", "/session/connect", "approver").json()["token"]
+    headers = {"Authorization": "Bearer " + token}
+    assert (
+        client.post(
+            "/api/v1/enterprise/step-up", headers=headers, json={"password": PASSWORD}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/enterprise/plans",
+            headers=headers,
+            json={
+                "environment": "development",
+                "action": "network.check",
+                "parameters": {"cidrs": ["10.0.0.0/24"]},
+            },
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            f"/api/v1/enterprise/plans/{plan['id']}/approve",
+            headers=headers,
+            json={"digest": plan["digest"]},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/v1/enterprise/plans/{plan['id']}/execute",
+            headers=headers,
+            json={"digest": plan["digest"]},
+        ).status_code
+        == 403
+    )
+    _, renewed = service.renew_identity("t1", "p1", "approver", "approver", PASSWORD)
+    assert client.get("/api/v1/enterprise/me", headers=headers).status_code == 401
+    assert service.me(renewed)["role"] == "approver"
+    assert request(setup, "GET", "/me", "approver").status_code == 401

@@ -213,3 +213,21 @@ for the latest governed provider actions, local billing/optimization scope,
 PostgreSQL RLS and Terraform protection, reproducible evidence and remaining
 mandatory acceptance blockers. A passing local regression is not production
 release authorization.
+
+### Browser session lifecycle hotfix
+
+Connect exchanges an operator-issued token for a separate browser-only bearer
+session, with no inherited password step-up and an expiry of at most one hour
+(or the issued token's earlier expiry). Disconnect revokes that browser session
+in the database, clears the in-memory credential and returns to the token form.
+The original issued token remains reusable until expiry or trusted offline
+rotation; offline rotation or identity revocation deletes all of its sessions.
+If server revocation cannot be confirmed, the UI explicitly reports that fact.
+No browser storage or new credential delivery service is used.
+
+Approvers can review independent approvals but cannot request or execute plans;
+operators must connect separately to request and execute approved plans.
+Existing production blocks, scope checks, signed approvals, password step-up
+and zero-cost gates are unchanged. Migration 008 adds a session kind with a
+backward-compatible issued-token default; previous migration checksums remain
+unchanged. Apply and verify the migration on the target database before release.

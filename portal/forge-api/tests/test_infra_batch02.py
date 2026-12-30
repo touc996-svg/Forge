@@ -500,9 +500,18 @@ def test_migration_ledger_idempotent_and_checked(infra):
                 "006.pg.sql",
                 "006.sql",
                 "007.pg.sql",
+                "008.sql",
             ]
             if db.pg
-            else ["001.sql", "002.sql", "003.sql", "004.sql", "005.sql", "006.sql"]
+            else [
+                "001.sql",
+                "002.sql",
+                "003.sql",
+                "004.sql",
+                "005.sql",
+                "006.sql",
+                "008.sql",
+            ]
         )
         tx.execute(
             "UPDATE forge_schema_migrations SET checksum='changed' WHERE version='002.sql'"
