@@ -99,3 +99,34 @@ def remediation_preview(source_id: str, token: Token, service: Service):
         actor = service.auth(tx, token, {"operator", "admin"})
         source = instance.scoped(tx, actor, source_id)
         return remediation.review(instance, tx, source)
+
+
+@router.get("/network-graph")
+def network_graph(token: Token, service: Service):
+    from .topology import network_graph
+
+    return network_graph(jobs(service).inventory(token))
+
+
+@router.get("/profiles/{name}/validate")
+def validate_cloud_profile(name: str, token: Token, service: Service):
+    from . import cloud_read
+    from .governance import fail, scope
+    from .infra_runner import InfraError
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        try:
+            profile = cloud_read.profiles(*scope(actor)).get(name)
+            if profile is None:
+                fail(404, "Authorized cloud profile not found")
+            cloud_read.validate_profile(profile)
+        except InfraError:
+            fail(422, "Provider profile configuration rejected")
+        return {
+            "name": name,
+            "provider": profile["provider"],
+            "syntax_valid": True,
+            "identity_verified": False,
+            "provider_called": False,
+        }

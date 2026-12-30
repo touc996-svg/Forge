@@ -381,3 +381,131 @@ def finding_history(name: str, token: Token, service: Service):
     with service.db.transaction() as tx:
         actor = service.auth(tx, token)
         return findings.history(tx, actor, service.key, name)
+
+
+@router.get("/workflow-runs")
+def workflow_runs(token: Token, service: Service):
+    from . import durable
+
+    return durable.list_runs(service, token)
+
+
+@router.post("/workflow-runs/{run_id}/{verb}")
+def workflow_transition(run_id: str, verb: str, token: Token, service: Service):
+    from . import durable
+
+    return durable.advance(service, token, run_id, verb)
+
+
+@router.get("/planning-reservations")
+def reservations(token: Token, service: Service):
+    from . import finance
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return [finance.public(row) for row in finance.records(tx, actor, service.key)]
+
+
+@router.get("/cost-estimate")
+def cost_estimate(quantity: int, unit_cents: int, token: Token, service: Service):
+    from . import finance
+
+    with service.db.transaction() as tx:
+        service.auth(tx, token)
+    return {
+        "estimated_cents": finance.estimate(quantity, unit_cents),
+        "source": "operator-declared unit rate; not a provider quote",
+    }
+
+
+@router.get("/service-graph")
+def service_graph(token: Token, service: Service):
+    from . import topology
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return topology.service_graph(
+            operations.rows(tx, actor, service.key, "service")
+        )
+
+
+@router.get("/evidence-profiles")
+def evidence_profiles(token: Token, service: Service):
+    from . import evidence_sources
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        return [
+            {"name": name, "services": p["services"]}
+            for name, p in evidence_sources.profiles(*scope(actor)).items()
+        ]
+
+
+@router.get("/evidence-report/{profile}")
+def evidence_report(
+    profile: str,
+    token: Token,
+    service: Service,
+    source_service: str | None = None,
+    code: str | None = None,
+    trace_id: str | None = None,
+):
+    from . import evidence_sources
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = evidence_sources.profiles(*scope(actor)).get(profile)
+        if selected is None:
+            fail(404, "Evidence profile not authorized")
+        if source_service is not None and source_service not in selected["services"]:
+            fail(403, "Service not authorized")
+        if code is not None and not evidence_sources.CODE.fullmatch(code):
+            fail(422, "Invalid error classification")
+        if trace_id is not None and not evidence_sources.HEX.fullmatch(trace_id):
+            fail(422, "Invalid trace ID")
+        data = evidence_sources.report(
+            evidence_sources.observations(selected), source_service, code, trace_id
+        )
+        service.audit(
+            tx,
+            actor,
+            "evidence.read",
+            {"profile": profile, "digest": data["source_sha256"]},
+        )
+        return data
+
+
+@router.get("/repository-profiles")
+def repository_profiles(token: Token, service: Service):
+    from . import repository_scan
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        return [{"name": name} for name in repository_scan.profiles(*scope(actor))]
+
+
+@router.post("/repository-scan/{profile}")
+def repository_secret_scan(profile: str, token: Token, service: Service):
+    from . import repository_scan
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"}, True)
+        selected = repository_scan.profiles(*scope(actor)).get(profile)
+        if selected is None:
+            fail(404, "Repository not authorized")
+        result = repository_scan.scan(selected)
+        service.audit(
+            tx,
+            actor,
+            "repository.scan",
+            {
+                "profile": profile,
+                "digest": result["source_sha256"],
+                "findings": len(result["findings"]),
+            },
+        )
+        return result

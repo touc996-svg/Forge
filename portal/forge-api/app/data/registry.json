@@ -659,18 +659,24 @@
               "name": "Validate provider-specific configurations.",
               "feature": 5,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
-              "external_dependencies": [
-                "provider APIs",
-                "verified pricing"
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_api.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/profiles/{name}/validate",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_provider_configuration_validation[profile0]",
+                "portal/forge-api/tests/test_consolidation.py::test_provider_configuration_validation[profile1]",
+                "portal/forge-api/tests/test_consolidation.py::test_provider_configuration_validation[profile2]"
+              ],
               "acceptance_criteria": "Validate provider-specific configurations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Provider-specific provisioning validation is not implemented; only generated built-in Terraform configuration is validated. Cloud mutations are prohibited."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Provider-specific syntax checks only; credentials, identity and cost not verified by this endpoint."
             },
             {
               "id": "FORGE-0023",
@@ -2960,18 +2966,21 @@
               "name": "Generate corrective Git changes.",
               "feature": 21,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Git",
-                "provider observations"
+              "implementation_files": [
+                "scripts/gitops_local.py"
               ],
-              "tests": [],
+              "entry_point": "gitops_local.py correction",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_gitops.py::test_real_corrective_git_patch_preserves_base"
+              ],
               "acceptance_criteria": "Generate corrective Git changes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Real replay-verified Git diff for canonical local deployment manifests; no external pull request or automatic deployment."
             },
             {
               "id": "FORGE-0105",
@@ -3308,18 +3317,22 @@
               "name": "Detect exposed secrets in authorized repositories.",
               "feature": 24,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Gitleaks",
-                "secret provider"
+              "implementation_files": [
+                "portal/forge-api/app/repository_scan.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/repository-scan/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_actual_tracked_repository_secret_scan_without_value_exposure"
+              ],
               "acceptance_criteria": "Detect exposed secrets in authorized repositories. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Private server-approved local tracked working tree; narrow built-in patterns, no history, binaries, untracked content or comprehensive coverage."
             },
             {
               "id": "FORGE-0117",
@@ -3382,18 +3395,23 @@
               "name": "Redact sensitive values from logs and exports.",
               "feature": 24,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Gitleaks",
-                "secret provider"
+              "implementation_files": [
+                "portal/forge-api/app/evidence_sources.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/evidence-report/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_structured_evidence_search_correlation_and_trends",
+                "portal/forge-api/tests/test_consolidation.py::test_evidence_rejects_foreign_service"
+              ],
               "acceptance_criteria": "Redact sensitive values from logs and exports. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Structured allowlisted fields; raw messages excluded, arbitrary secrets in allowed fields not independently detected."
             }
           ]
         },
@@ -4065,17 +4083,23 @@
               "name": "Search logs across authorized services.",
               "feature": 29,
               "domain": 7,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "structured log collector"
+              "implementation_files": [
+                "portal/forge-api/app/evidence_sources.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/evidence-report/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_structured_evidence_search_correlation_and_trends",
+                "portal/forge-api/tests/test_consolidation.py::test_evidence_rejects_foreign_service"
+              ],
               "acceptance_criteria": "Search logs across authorized services. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Searches private configured NDJSON sources, not a live log aggregator; source producer not independently authenticated."
             },
             {
               "id": "FORGE-0143",
@@ -4105,17 +4129,23 @@
               "name": "Detect recurring error patterns.",
               "feature": 29,
               "domain": 7,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "structured log collector"
+              "implementation_files": [
+                "portal/forge-api/app/evidence_sources.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/evidence-report/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_structured_evidence_search_correlation_and_trends",
+                "portal/forge-api/tests/test_consolidation.py::test_evidence_rejects_foreign_service"
+              ],
               "acceptance_criteria": "Detect recurring error patterns. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Repeated exact structured error codes; fixture evidence, no live production log acceptance."
             },
             {
               "id": "FORGE-0145",
@@ -4198,17 +4228,24 @@
               "name": "Visualize authorized service dependencies.",
               "feature": 30,
               "domain": 7,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "OpenTelemetry"
+              "implementation_files": [
+                "portal/forge-api/app/topology.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/workspace.js",
+                "portal/forge-api/app/static/index.html"
               ],
-              "tests": [],
+              "entry_point": "/operations/service-graph",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_service_graph_scoped_and_unresolved"
+              ],
               "acceptance_criteria": "Visualize authorized service dependencies. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Source-linked approved catalog declarations and browser text view; no actual traffic topology or new browser acceptance."
             },
             {
               "id": "FORGE-0149",
@@ -4577,17 +4614,22 @@
               "name": "Visualize source-linked network relationships.",
               "feature": 33,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "network observations"
+              "implementation_files": [
+                "portal/forge-api/app/topology.py",
+                "portal/forge-api/app/infra_api.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/network-graph",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_source_linked_graph"
+              ],
               "acceptance_criteria": "Visualize source-linked network relationships. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Graph of signed inventory snapshots; unresolved links explicit. Test fixture, no live cloud graph acceptance."
             },
             {
               "id": "FORGE-0163",
@@ -4635,17 +4677,22 @@
               "name": "Validate approved network configuration proposals.",
               "feature": 33,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "network observations"
+              "implementation_files": [
+                "portal/forge-api/app/topology.py",
+                "portal/forge-api/app/governance.py"
               ],
-              "tests": [],
+              "entry_point": "network.route.evaluate",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_network_proposal_independent_approval"
+              ],
               "acceptance_criteria": "Validate approved network configuration proposals. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Approved static canonical CIDR and next-hop validation; no actual route changes or reachability test."
             }
           ]
         },
@@ -5441,34 +5488,51 @@
               "name": "Estimate supported operation costs before execution.",
               "feature": 40,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "verified provider pricing"
+              "implementation_files": [
+                "portal/forge-api/app/finance.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/data/004.sql",
+                "portal/forge-api/app/data/004.pg.sql"
               ],
-              "tests": [],
+              "entry_point": "/operations/cost-estimate",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_reservation_expiration_and_declared_cost"
+              ],
               "acceptance_criteria": "Estimate supported operation costs before execution. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Estimate from declared rate and quantity; not provider price or verified quote."
             },
             {
               "id": "FORGE-0198",
               "name": "Reserve budget atomically for pending operations.",
               "feature": 40,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "verified provider pricing"
+              "implementation_files": [
+                "portal/forge-api/app/finance.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/data/004.sql",
+                "portal/forge-api/app/data/004.pg.sql"
               ],
-              "tests": [],
+              "entry_point": "finance.reserve",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_atomic_budget_reservation_and_reconciliation",
+                "portal/forge-api/tests/test_consolidation.py::test_reservation_expiration_and_declared_cost"
+              ],
               "acceptance_criteria": "Reserve budget atomically for pending operations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Approval-bound planning-only reservations; atomic local database constraint, no real provider expenditure."
             },
             {
               "id": "FORGE-0199",
@@ -5496,17 +5560,25 @@
               "name": "Reconcile estimated and actual costs when billing data becomes available.",
               "feature": 40,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "verified provider pricing"
+              "implementation_files": [
+                "portal/forge-api/app/finance.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/data/004.sql",
+                "portal/forge-api/app/data/004.pg.sql"
               ],
-              "tests": [],
+              "entry_point": "finance.reconcile",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_atomic_budget_reservation_and_reconciliation"
+              ],
               "acceptance_criteria": "Reconcile estimated and actual costs when billing data becomes available. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Approved imported billing record reconciliation; no live billing acceptance."
             }
           ]
         },
@@ -5646,17 +5718,23 @@
               "name": "Correlate relevant logs, metrics, and traces.",
               "feature": 42,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "incident observations"
+              "implementation_files": [
+                "portal/forge-api/app/evidence_sources.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/evidence-report/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_structured_evidence_search_correlation_and_trends",
+                "portal/forge-api/tests/test_consolidation.py::test_evidence_rejects_foreign_service"
+              ],
               "acceptance_criteria": "Correlate relevant logs, metrics, and traces. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Trace-ID correlation of approved structured file; fixture, no independently validated external observability producer."
             },
             {
               "id": "FORGE-0208",
@@ -5990,34 +6068,51 @@
               "name": "Persist workflow state across process restarts.",
               "feature": 44,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "durable workflow workers"
+              "implementation_files": [
+                "portal/forge-api/app/durable.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/data/004.sql",
+                "portal/forge-api/app/data/004.pg.sql"
               ],
-              "tests": [],
+              "entry_point": "workflow.queue; /operations/workflow-runs/{id}/advance",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_workflow_database_restart_and_receipts"
+              ],
               "acceptance_criteria": "Persist workflow state across process restarts. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Persisted one-step policy checks, service recreated and state recovered; no autonomous worker or full process restart drill."
             },
             {
               "id": "FORGE-0220",
               "name": "Support cancellation, timeouts, and controlled compensation.",
               "feature": 44,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "durable workflow workers"
+              "implementation_files": [
+                "portal/forge-api/app/durable.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/data/004.sql",
+                "portal/forge-api/app/data/004.pg.sql"
               ],
-              "tests": [],
+              "entry_point": "/operations/workflow-runs/{id}/advance; /cancel",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_workflow_cancellation_and_tamper",
+                "portal/forge-api/tests/test_consolidation.py::test_workflow_expiry"
+              ],
               "acceptance_criteria": "Support cancellation, timeouts, and controlled compensation. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Cancellation/deadlines checked at transition; pure checks have no external side effects to compensate. Generic compensation not implemented."
             }
           ]
         },
@@ -6082,17 +6177,23 @@
               "name": "Identify abnormal resource-consumption trends.",
               "feature": 45,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "observed telemetry"
+              "implementation_files": [
+                "portal/forge-api/app/evidence_sources.py",
+                "portal/forge-api/app/operations_api.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/evidence-report/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_consolidation.py::test_structured_evidence_search_correlation_and_trends",
+                "portal/forge-api/tests/test_consolidation.py::test_evidence_rejects_foreign_service"
+              ],
               "acceptance_criteria": "Identify abnormal resource-consumption trends. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/consolidation/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Median recent versus prior numeric samples; fixture values, no live resource monitoring acceptance."
             },
             {
               "id": "FORGE-0224",

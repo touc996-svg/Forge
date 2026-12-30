@@ -6,13 +6,16 @@ No cloud discovery is enabled by default. No create/update/delete commands.
 import json
 import os
 import re
+import uuid
 from pathlib import Path
 
 from .governance import identifier
 from .infra_runner import InfraError
 
 PROVIDERS = {"aws", "azure", "gcp"}
-AZ_ID = re.compile(r"^[a-fA-F0-9-]{36}$")
+AZ_ID = re.compile(
+    r"^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$"
+)
 AWS_ACCOUNT = re.compile(r"^[0-9]{12}$")
 GCP_PROJECT = re.compile(r"^[a-z][a-z0-9-]{4,28}[a-z0-9]$")
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.@:/-]{1,512}$")
@@ -45,21 +48,32 @@ def profiles(tenant, project):
 
 
 def validate_profile(p):
-    provider = p["provider"]
+    if not isinstance(p, dict):
+        raise InfraError("Invalid cloud profile")
+    provider = p.get("provider")
+
+    def field(name):
+        value = p.get(name)
+        if not isinstance(value, str) or len(value) > 256:
+            raise InfraError("Missing or invalid provider scope field")
+        return value
+
     if provider == "aws":
-        if not AWS_ACCOUNT.fullmatch(p.get("account", "")) or not re.fullmatch(
-            r"[a-z]{2}(?:-[a-z]+)+-[0-9]", p.get("region", "")
+        if not AWS_ACCOUNT.fullmatch(field("account")) or not re.fullmatch(
+            r"[a-z]{2}(?:-[a-z]+)+-[0-9]", field("region")
         ):
             raise InfraError("Invalid AWS account/region scope")
-        identifier(p.get("cli_profile"))
+        identifier(field("cli_profile"))
     elif provider == "azure":
-        if not AZ_ID.fullmatch(p.get("subscription", "")) or not AZ_ID.fullmatch(
-            p.get("directory", "")
+        if not AZ_ID.fullmatch(field("subscription")) or not AZ_ID.fullmatch(
+            field("directory")
         ):
             raise InfraError("Invalid Azure subscription/directory scope")
+        if any(uuid.UUID(field(k)).int == 0 for k in ("subscription", "directory")):
+            raise InfraError("Azure scope cannot be a nil UUID")
     elif provider == "gcp":
-        if not GCP_PROJECT.fullmatch(p.get("cloud_project", "")) or not re.fullmatch(
-            r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+", p.get("account", "")
+        if not GCP_PROJECT.fullmatch(field("cloud_project")) or not re.fullmatch(
+            r"[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+", field("account")
         ):
             raise InfraError("Invalid GCP project/account scope")
     else:

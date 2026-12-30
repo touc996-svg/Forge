@@ -99,9 +99,51 @@ def restore(repo,expected,revision,service,environment):
     return save(repo,relative,payload,"FORGE restore reviewed declaration",expected)
 
 
+def correction(repo, expected, service, environment, image, replicas):
+    """Generate an actual reviewable Git diff without modifying the baseline."""
+    import tempfile
+    head(repo, expected)
+    relative = file_for(service, environment)
+    payload = (json.dumps(manifest(service, environment, image, replicas), sort_keys=True, indent=2) + "\n").encode()
+    # Isolated clone of a disposable clean source; no original repo changes.
+    with tempfile.TemporaryDirectory(prefix="forge-correction-") as directory:
+        working = Path(directory) / "forge_gitops_review"
+        init(working)
+        # Read only the supported manifest from source. Verify it is canonical.
+        old = repo / relative
+        if not old.is_file():
+            raise ValueError("Existing reviewed declaration required")
+        original = json.loads(old.read_bytes())
+        old_image = original["spec"]["template"]["spec"]["containers"][0]["image"]
+        old_replicas = original["spec"]["replicas"]
+        if original != manifest(service, environment, old_image, old_replicas):
+            raise ValueError("Baseline declaration violates current policy")
+        if old.read_bytes() == payload:
+            raise ValueError("No corrective change")
+        target = working / relative
+        target.parent.mkdir(mode=0o700, exist_ok=True)
+        target.write_bytes(old.read_bytes())
+        git(working, "add", "--", relative)
+        git(working, "commit", "-m", "FORGE correction baseline")
+        target.write_bytes(payload)
+        patch = git(working, "diff", "--", relative)
+        target.write_bytes(old.read_bytes())
+        candidate = Path(directory) / "review.patch"
+        candidate.write_text(patch)
+        git(working, "apply", "--check", str(candidate))
+        git(working, "apply", str(candidate))
+        if target.read_bytes() != payload:
+            raise ValueError("Corrective patch replay mismatch")
+    head(repo, expected)
+    return {"base_revision": expected, "path": relative, "patch": patch,
+            "patch_sha256": hashlib.sha256(patch.encode()).hexdigest(),
+            "result_sha256": hashlib.sha256(payload).hexdigest(),
+            "scope": "disposable local Git correction; no remote pull request or deployment"}
+
+
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("operation",choices=["init","commit","restore"])
+    p.add_argument("operation",choices=["init","commit","restore","correction"])
     p.add_argument("repo",type=Path)
     p.add_argument("--expected")
     p.add_argument("--service")
@@ -114,6 +156,8 @@ def main():
         result={"revision":init(args.repo)}
     elif args.operation=="commit":
         result=commit(args.repo,args.expected,args.service,args.environment,args.image,args.replicas)
+    elif args.operation=="correction":
+        result=correction(args.repo,args.expected,args.service,args.environment,args.image,args.replicas)
     else:
         result=restore(args.repo,args.expected,args.revision,args.service,args.environment)
     print(json.dumps(result,indent=2))

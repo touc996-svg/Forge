@@ -45,3 +45,24 @@ def test_real_git_revision_conflict_and_restore(tmp_path):
 def test_gitops_deny_unsafe_configuration(service, environment, image, replicas):
     with pytest.raises(ValueError):
         module["manifest"](service, environment, image, replicas)
+
+
+def test_real_corrective_git_patch_preserves_base(tmp_path):
+    repo = tmp_path / "forge_gitops_test"
+    base = module["init"](repo)
+    first = module["commit"](repo, base, "demo", "staging", OLD, 1)
+    path = repo / "staging/demo.json"
+    before = path.read_bytes()
+    result = module["correction"](repo, first["revision"], "demo", "staging", NEW, 2)
+    assert result["base_revision"] == first["revision"]
+    assert OLD in result["patch"] and NEW in result["patch"]
+    assert path.read_bytes() == before
+    module["head"](repo, first["revision"])
+    patch = tmp_path / "review.patch"
+    patch.write_text(result["patch"])
+    module["git"](repo, "apply", "--check", str(patch))
+    module["git"](repo, "apply", str(patch))
+    assert json.loads(path.read_bytes())["spec"]["replicas"] == 2
+    import hashlib
+
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == result["result_sha256"]

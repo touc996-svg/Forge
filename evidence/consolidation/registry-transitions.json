@@ -1,0 +1,201 @@
+{
+  "baseline_user_commit": "e01d8fd",
+  "before": {
+    "blocked_external": 20,
+    "implemented_unverified": 83,
+    "specified": 54,
+    "local_acceptance_passed": 93
+  },
+  "after": {
+    "blocked_external": 20,
+    "implemented_unverified": 94,
+    "local_acceptance_passed": 98,
+    "specified": 38
+  },
+  "transitions": [
+    {
+      "id": "FORGE-0022",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0104",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0116",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0120",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0142",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0144",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0148",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0162",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0165",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0197",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0198",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0200",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0207",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0219",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0220",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0223",
+      "before": "specified",
+      "intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "evidence": [
+        "evidence/consolidation/targeted.xml"
+      ]
+    }
+  ],
+  "remaining_specified": [
+    "FORGE-0047",
+    "FORGE-0050",
+    "FORGE-0053",
+    "FORGE-0059",
+    "FORGE-0063",
+    "FORGE-0074",
+    "FORGE-0078",
+    "FORGE-0081",
+    "FORGE-0082",
+    "FORGE-0086",
+    "FORGE-0087",
+    "FORGE-0088",
+    "FORGE-0089",
+    "FORGE-0090",
+    "FORGE-0094",
+    "FORGE-0096",
+    "FORGE-0097",
+    "FORGE-0098",
+    "FORGE-0099",
+    "FORGE-0100",
+    "FORGE-0108",
+    "FORGE-0118",
+    "FORGE-0119",
+    "FORGE-0161",
+    "FORGE-0163",
+    "FORGE-0171",
+    "FORGE-0174",
+    "FORGE-0175",
+    "FORGE-0183",
+    "FORGE-0189",
+    "FORGE-0191",
+    "FORGE-0201",
+    "FORGE-0202",
+    "FORGE-0203",
+    "FORGE-0204",
+    "FORGE-0205",
+    "FORGE-0233",
+    "FORGE-0235"
+  ]
+}

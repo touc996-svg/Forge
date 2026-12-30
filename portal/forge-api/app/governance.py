@@ -59,8 +59,14 @@ def exact(params, keys):
 
 
 def validate(action, params):
-    from . import network_security, operations
+    from . import durable, finance, network_security, operations, topology
 
+    if action == "network.route.evaluate":
+        return topology.validate_network(params)
+    if action in finance.ACTIONS:
+        return finance.validate(action, params)
+    if action == durable.ACTION:
+        return durable.validate_queue(params)
     if action == "network.firewall.evaluate":
         return network_security.validate_firewall(params)
     if action == "operations.runbook.execute":
@@ -132,8 +138,14 @@ def validate(action, params):
 
 def effect(tx, actor, plan, params, key=None):
     action = plan["action"]
-    from . import network_security, operations
+    from . import durable, finance, network_security, operations, topology
 
+    if action == "network.route.evaluate":
+        return topology.proposal(params)
+    if action in finance.ACTIONS:
+        return finance.effect(tx, actor, key, action, params)
+    if action == durable.ACTION:
+        return durable.queue(tx, actor, key, params, plan)
     if action == "network.firewall.evaluate":
         return network_security.evaluate_firewall(params)
     if action == "operations.runbook.execute":
@@ -389,6 +401,9 @@ class Governance:
                 "SELECT COALESCE(SUM(cost_cents),0) AS used FROM plans WHERE tenant=? AND project=? AND (status='executed' OR (status IN ('pending','approved') AND expires>?))",
                 (*s, now()),
             )["used"]
+            from .finance import committed
+
+            total += committed(tx, actor, self.key)
             if limit is not None:
                 if type(limit) is not int or not total <= limit <= 10**9:
                     fail(422, "Budget cannot be below committed cost")
