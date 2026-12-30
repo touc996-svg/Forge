@@ -1,0 +1,144 @@
+{
+  "baseline": "Mac 561dc90; exact closeout patch reconstruction",
+  "counts": {
+    "blocked_external": 20,
+    "implemented_unverified": 121,
+    "local_acceptance_passed": 103,
+    "specified": 6
+  },
+  "transitions": [
+    {
+      "id": "FORGE-0081",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Private preapproved local chart catalog only; no remote Helm repo registration."
+    },
+    {
+      "id": "FORGE-0082",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "limitations": "Real digest-pinned local packaged Chart.yaml metadata; supported scalar forms only, no remote registry or Helm rendering."
+    },
+    {
+      "id": "FORGE-0094",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Real bounded loopback request waves; scaling behavior or replica count not proven."
+    },
+    {
+      "id": "FORGE-0096",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Actual verified HTTPS adapter; fixture tests, no authenticated live Argo instance."
+    },
+    {
+      "id": "FORGE-0097",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Configured Git source allowlist; not remote Argo repository registration."
+    },
+    {
+      "id": "FORGE-0098",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Application discovery from explicitly approved names; live provider unavailable."
+    },
+    {
+      "id": "FORGE-0099",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Normalized sync and health status; fixture only."
+    },
+    {
+      "id": "FORGE-0108",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Actual Git commit diff digest and review draft; no remote pull request created."
+    },
+    {
+      "id": "FORGE-0118",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Private local file provider and scoped verifier; external secret managers not integrated."
+    },
+    {
+      "id": "FORGE-0119",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "limitations": "Actual approval-bound rotation of FORGE-local credential verifier, stale source rejected, old credential invalidated; third-party rotation not enabled."
+    },
+    {
+      "id": "FORGE-0161",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Namespace-scoped Kubernetes network objects; fixture only, no live provider networking."
+    },
+    {
+      "id": "FORGE-0163",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Ingress routing metadata; fixture only, not host routing tables."
+    },
+    {
+      "id": "FORGE-0171",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Local existing test Ingress only; approval and optimistic concurrency tested against fixture, no live Kubernetes mutation."
+    },
+    {
+      "id": "FORGE-0174",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Replace one scoped test Ingress route; actual API transport implemented, fixture validation only."
+    },
+    {
+      "id": "FORGE-0175",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Post-change Kubernetes configuration verified by readback in fixture; actual traffic and certificate verification not established."
+    },
+    {
+      "id": "FORGE-0183",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "New disposable local cluster WAL archive and named restore-point drill; not executed here; no production PITR."
+    },
+    {
+      "id": "FORGE-0189",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Disposable primary stop and standby promotion drill; not executed here; local process fencing only."
+    },
+    {
+      "id": "FORGE-0202",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Zero-request review candidates only from supplied scoped observations; does not establish unused resource."
+    },
+    {
+      "id": "FORGE-0204",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "limitations": "Actual deterministic cost/utilization trade-off calculation from declared rates and scoped observations; no live billing, savings guarantee or resize."
+    }
+  ]
+}

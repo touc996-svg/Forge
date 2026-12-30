@@ -59,8 +59,18 @@ def exact(params, keys):
 
 
 def validate(action, params):
-    from . import dev_leases, durable, finance, network_security, operations, topology
+    from . import (
+        dev_leases,
+        durable,
+        finance,
+        network_security,
+        operations,
+        secret_rotation,
+        topology,
+    )
 
+    if action == secret_rotation.ACTION:
+        return secret_rotation.validate(params)
     if action in dev_leases.ACTIONS:
         return dev_leases.validate(action, params)
     if action == "network.route.evaluate":
@@ -140,8 +150,18 @@ def validate(action, params):
 
 def effect(tx, actor, plan, params, key=None):
     action = plan["action"]
-    from . import dev_leases, durable, finance, network_security, operations, topology
+    from . import (
+        dev_leases,
+        durable,
+        finance,
+        network_security,
+        operations,
+        secret_rotation,
+        topology,
+    )
 
+    if action == secret_rotation.ACTION:
+        return secret_rotation.effect(tx, actor, key, params)
     if action in dev_leases.ACTIONS:
         return dev_leases.effect(tx, actor, key, action, params, plan)
     if action == "network.route.evaluate":

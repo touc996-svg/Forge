@@ -643,3 +643,115 @@ def capacity_advice(profile: str, token: Token, service: Service):
         if not selected:
             fail(404, "Evidence profile not authorized")
     return capacity_advice.recommend(evidence_sources.observations(selected))
+
+
+@router.get("/helm-repositories/{profile}")
+def helm_repository(profile: str, token: Token, service: Service):
+    from . import release_sources
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = release_sources.helm_profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Helm repository outside authorized scope")
+    return release_sources.helm_inventory(selected)
+
+
+@router.get("/git-review/{profile}")
+def git_review(profile: str, base: str, head: str, token: Token, service: Service):
+    from . import release_sources, repository_scan
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = repository_scan.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Repository outside authorized scope")
+    return release_sources.git_review(selected, base, head)
+
+
+@router.post("/local-load/{profile}")
+def local_load(profile: str, count: int, token: Token, service: Service):
+    from . import local_load
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"}, True)
+        selected = local_load.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Load target outside authorized scope")
+        service.audit(tx, actor, "load.requested", {"profile": profile, "count": count})
+    return local_load.measure(selected, count)
+
+
+@router.get("/argo/{profile}")
+def argo_read(profile: str, token: Token, service: Service):
+    from . import argo_read
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = argo_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Argo profile outside authorized scope")
+    return argo_read.discover(selected)
+
+
+@router.get("/network-inventory/{profile}")
+def network_inventory(profile: str, token: Token, service: Service):
+    from . import kube_read, network_inventory
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = kube_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Kubernetes profile outside authorized scope")
+    return network_inventory.discover(selected)
+
+
+@router.get("/secret-candidate/{name}")
+def secret_candidate(name: str, token: Token, service: Service):
+    from . import secret_rotation
+    from .governance import identifier
+
+    identifier(name)
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"admin"}, True)
+        record = secret_rotation.read(tx, actor, service.key, name)
+        value = secret_rotation.candidate(service.key, actor, name)
+        return {
+            "name": name,
+            "base_version": record["version"] if record else 0,
+            "candidate_verifier": value,
+        }
+
+
+@router.post("/secret-check/{name}")
+def secret_check(name: str, body: dict, token: Token, service: Service):
+    from . import secret_rotation
+    from .governance import exact, identifier
+
+    identifier(name)
+    exact(body, {"value"})
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"admin"}, True)
+        return secret_rotation.check(tx, actor, service.key, name, body["value"])
+
+
+@router.get("/capacity-options/{profile}")
+def capacity_options(
+    profile: str, service_name: str, monthly_cents: int, token: Token, service: Service
+):
+    from . import capacity_advice, evidence_sources
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = evidence_sources.profiles(*scope(actor)).get(profile)
+        if not selected or service_name not in selected["services"]:
+            fail(404, "Evidence profile or service outside authorized scope")
+    return capacity_advice.tradeoffs(
+        evidence_sources.observations(selected), service_name, monthly_cents
+    )

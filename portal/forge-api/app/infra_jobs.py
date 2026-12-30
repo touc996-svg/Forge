@@ -15,6 +15,7 @@ from . import (
     container_runtime,
     infra_local,
     infra_modules,
+    ingress_control,
     remediation,
     terraform_policy,
 )
@@ -27,12 +28,14 @@ READ = {
     "ansible.check",
     "cloud.discover",
     "container.inspect",
+    "ingress.review",
 }
 MUTATIONS = {
     "terraform.apply": "terraform.plan",
     "terraform.remediate": "terraform.plan",
     "terraform.restore": "terraform.backup",
     "ansible.apply": "ansible.check",
+    "ingress.apply": "ingress.review",
     "container.start": "container.inspect",
     "container.stop": "container.inspect",
 }
@@ -170,6 +173,14 @@ class Jobs:
                     fail(422, "Provide at most 8 KiB of non-secret configuration")
             elif action == "terraform.backup":
                 exact(parameters, set())
+            elif action == "ingress.review":
+                exact(parameters, {"profile"})
+                name = identifier(parameters["profile"])
+                p = ingress_control.profiles(*scope(actor)).get(name)
+                if not p:
+                    fail(403, "Local ingress profile not authorized")
+                ingress_control.validate(p)
+                parameters = {"profile": name, "profile_digest": sha(canon(p))}
             elif action == "container.inspect":
                 exact(parameters, {"profile"})
                 name = identifier(parameters["profile"])
@@ -560,6 +571,22 @@ class Jobs:
                 result = infra_local.tf_backup(runner, row, self.g.key)
             elif action == "ansible.check":
                 result = infra_local.ansible_check(runner, row, params)
+            elif action in {"ingress.review", "ingress.apply"}:
+                reviewed = (
+                    self.source(row)["result"] if action == "ingress.apply" else params
+                )
+                p = ingress_control.profiles(*scope(row)).get(reviewed["profile"])
+                if not p or sha(canon(p)) != reviewed["profile_digest"]:
+                    raise InfraError("Local ingress authorization changed")
+                if action == "ingress.review":
+                    result = ingress_control.review(p)
+                else:
+                    # Runner's bookkeeping is appended to the reviewed source receipt.
+                    result = ingress_control.apply(
+                        p,
+                        {k: v for k, v in reviewed.items() if k != "steps"},
+                        lambda: self.poll(row),
+                    )
             elif action == "container.inspect":
                 p = container_runtime.resolve(
                     *scope(row), params["profile"], params["profile_digest"]

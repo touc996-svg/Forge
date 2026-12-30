@@ -2430,36 +2430,48 @@
               "name": "Register approved Helm repositories.",
               "feature": 17,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/release_sources.py"
+              ],
+              "entry_point": "GET /operations/helm-repositories/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Helm",
                 "Kubernetes API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_helm_actual_archive_inventory"
+              ],
               "acceptance_criteria": "Register approved Helm repositories. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Private preapproved local chart catalog only; no remote Helm repo registration."
             },
             {
               "id": "FORGE-0082",
               "name": "Inspect chart metadata and versions.",
               "feature": 17,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/release_sources.py"
+              ],
+              "entry_point": "GET /operations/helm-repositories/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Helm",
                 "Kubernetes API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_helm_actual_archive_inventory"
+              ],
               "acceptance_criteria": "Inspect chart metadata and versions. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Real digest-pinned local packaged Chart.yaml metadata; supported scalar forms only, no remote registry or Helm rendering."
             },
             {
               "id": "FORGE-0083",
@@ -2781,19 +2793,25 @@
               "name": "Measure scaling behavior through bounded load tests.",
               "feature": 19,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/local_load.py"
+              ],
+              "entry_point": "POST /operations/local-load/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Kubernetes API",
                 "metrics-server",
                 "load generator"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_actual_bounded_local_load"
+              ],
               "acceptance_criteria": "Measure scaling behavior through bounded load tests. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Real bounded loopback request waves; scaling behavior or replica count not proven."
             },
             {
               "id": "FORGE-0095",
@@ -2846,68 +2864,92 @@
               "name": "Connect to an authorized Argo CD instance.",
               "feature": 20,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/argo_read.py"
+              ],
+              "entry_point": "GET /operations/argo/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Argo CD API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_argo_fixture_scope_and_status"
+              ],
               "acceptance_criteria": "Connect to an authorized Argo CD instance. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual verified HTTPS adapter; fixture tests, no authenticated live Argo instance."
             },
             {
               "id": "FORGE-0097",
               "name": "Register approved Git sources.",
               "feature": 20,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/argo_read.py"
+              ],
+              "entry_point": "GET /operations/argo/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Argo CD API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_argo_fixture_scope_and_status"
+              ],
               "acceptance_criteria": "Register approved Git sources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Configured Git source allowlist; not remote Argo repository registration."
             },
             {
               "id": "FORGE-0098",
               "name": "Discover managed applications.",
               "feature": 20,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/argo_read.py"
+              ],
+              "entry_point": "GET /operations/argo/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Argo CD API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_argo_fixture_scope_and_status"
+              ],
               "acceptance_criteria": "Discover managed applications. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Application discovery from explicitly approved names; live provider unavailable."
             },
             {
               "id": "FORGE-0099",
               "name": "Retrieve synchronization and health status.",
               "feature": 20,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/argo_read.py"
+              ],
+              "entry_point": "GET /operations/argo/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Argo CD API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_argo_fixture_scope_and_status"
+              ],
               "acceptance_criteria": "Retrieve synchronization and health status. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Normalized sync and health status; fixture only."
             },
             {
               "id": "FORGE-0100",
@@ -3138,18 +3180,24 @@
               "name": "Generate reviewable pull requests.",
               "feature": 22,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/release_sources.py"
+              ],
+              "entry_point": "GET /operations/git-review/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Git",
                 "repository API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_git_review_actual_commits"
+              ],
               "acceptance_criteria": "Generate reviewable pull requests. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual Git commit diff digest and review draft; no remote pull request created."
             },
             {
               "id": "FORGE-0109",
@@ -3413,36 +3461,48 @@
               "name": "Integrate supported secret providers.",
               "feature": 24,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/secret_rotation.py"
+              ],
+              "entry_point": "GET /operations/secret-candidate/{name}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Gitleaks",
                 "secret provider"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_actual_approved_secret_verifier_rotation"
+              ],
               "acceptance_criteria": "Integrate supported secret providers. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Private local file provider and scoped verifier; external secret managers not integrated."
             },
             {
               "id": "FORGE-0119",
               "name": "Rotate supported credentials through approved workflows.",
               "feature": 24,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/secret_rotation.py"
+              ],
+              "entry_point": "POST /plans (secret.rotate), POST /operations/secret-check/{name}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "Gitleaks",
                 "secret provider"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_actual_approved_secret_verifier_rotation"
+              ],
               "acceptance_criteria": "Rotate supported credentials through approved workflows. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual approval-bound rotation of FORGE-local credential verifier, stale source rejected, old credential invalidated; third-party rotation not enabled."
             },
             {
               "id": "FORGE-0120",
@@ -4651,17 +4711,23 @@
               "name": "Discover authorized network configurations.",
               "feature": 33,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/network_inventory.py"
+              ],
+              "entry_point": "GET /operations/network-inventory/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "network observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_kube_network_fixture_namespace"
+              ],
               "acceptance_criteria": "Discover authorized network configurations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Namespace-scoped Kubernetes network objects; fixture only, no live provider networking."
             },
             {
               "id": "FORGE-0162",
@@ -4690,17 +4756,23 @@
               "name": "Inspect routing configurations.",
               "feature": 33,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/network_inventory.py"
+              ],
+              "entry_point": "GET /operations/network-inventory/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "network observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_kube_network_fixture_namespace"
+              ],
               "acceptance_criteria": "Inspect routing configurations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Ingress routing metadata; fixture only, not host routing tables."
             },
             {
               "id": "FORGE-0164",
@@ -4898,18 +4970,24 @@
               "name": "Configure supported ingress or gateway resources.",
               "feature": 35,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/ingress_control.py"
+              ],
+              "entry_point": "POST /infra/jobs (ingress.review / ingress.apply)",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "ingress controller",
                 "TLS endpoint"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_ingress_approved_worker_fixture"
+              ],
               "acceptance_criteria": "Configure supported ingress or gateway resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local existing test Ingress only; approval and optimistic concurrency tested against fixture, no live Kubernetes mutation."
             },
             {
               "id": "FORGE-0172",
@@ -4964,36 +5042,48 @@
               "name": "Configure approved traffic-routing changes.",
               "feature": 35,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/ingress_control.py"
+              ],
+              "entry_point": "POST /infra/jobs (ingress.review / ingress.apply)",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "ingress controller",
                 "TLS endpoint"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_ingress_approved_worker_fixture"
+              ],
               "acceptance_criteria": "Configure approved traffic-routing changes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Replace one scoped test Ingress route; actual API transport implemented, fixture validation only."
             },
             {
               "id": "FORGE-0175",
               "name": "Verify routing and certificate configuration after changes.",
               "feature": 35,
               "domain": 8,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/ingress_control.py"
+              ],
+              "entry_point": "POST /infra/jobs (ingress.apply)",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "ingress controller",
                 "TLS endpoint"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_ingress_approved_worker_fixture"
+              ],
               "acceptance_criteria": "Verify routing and certificate configuration after changes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Post-change Kubernetes configuration verified by readback in fixture; actual traffic and certificate verification not established."
             }
           ]
         }
@@ -5185,18 +5275,24 @@
               "name": "Execute supported PostgreSQL point-in-time recovery.",
               "feature": 37,
               "domain": 9,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "scripts/pg_wal_drill.py"
+              ],
+              "entry_point": "scripts/pg_wal_drill.py --mode pitr",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "PostgreSQL",
                 "isolated recovery environment"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_disposable_pg_wal_drill[pitr]"
+              ],
               "acceptance_criteria": "Execute supported PostgreSQL point-in-time recovery. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "New disposable local cluster WAL archive and named restore-point drill; not executed here; no production PITR."
             },
             {
               "id": "FORGE-0184",
@@ -5327,18 +5423,24 @@
               "name": "Execute supported controlled failover with fencing.",
               "feature": 38,
               "domain": 9,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "scripts/pg_wal_drill.py"
+              ],
+              "entry_point": "scripts/pg_wal_drill.py --mode failover",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "disposable runtime",
                 "failover controller"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_disposable_pg_wal_drill[failover]"
+              ],
               "acceptance_criteria": "Execute supported controlled failover with fencing. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Disposable primary stop and standby promotion drill; not executed here; local process fencing only."
             },
             {
               "id": "FORGE-0190",
@@ -5668,17 +5770,23 @@
               "name": "Identify unused resources.",
               "feature": 41,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/capacity_advice.py"
+              ],
+              "entry_point": "GET /operations/capacity-options/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "metrics and billing observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_capacity_cost_tradeoffs_from_scoped_observations"
+              ],
               "acceptance_criteria": "Identify unused resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Zero-request review candidates only from supplied scoped observations; does not establish unused resource."
             },
             {
               "id": "FORGE-0203",
@@ -5708,17 +5816,23 @@
               "name": "Generate cost and performance trade-off proposals.",
               "feature": 41,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/capacity_advice.py"
+              ],
+              "entry_point": "GET /operations/capacity-options/{profile}",
+              "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
               "external_dependencies": [
                 "metrics and billing observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_completion.py::test_capacity_cost_tradeoffs_from_scoped_observations"
+              ],
               "acceptance_criteria": "Generate cost and performance trade-off proposals. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/completion/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual deterministic cost/utilization trade-off calculation from declared rates and scoped observations; no live billing, savings guarantee or resize."
             },
             {
               "id": "FORGE-0205",
