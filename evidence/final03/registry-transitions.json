@@ -1,0 +1,596 @@
+{
+  "baseline_counts": {
+    "blocked_external": 15,
+    "implemented_unverified": 22,
+    "specified": 184,
+    "local_acceptance_passed": 29
+  },
+  "final_counts": {
+    "blocked_external": 20,
+    "implemented_unverified": 75,
+    "specified": 78,
+    "local_acceptance_passed": 77
+  },
+  "changes": [
+    {
+      "id": "FORGE-0046",
+      "before": "specified",
+      "after": "blocked_external"
+    },
+    {
+      "id": "FORGE-0048",
+      "before": "specified",
+      "after": "blocked_external"
+    },
+    {
+      "id": "FORGE-0049",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0051",
+      "before": "specified",
+      "after": "blocked_external"
+    },
+    {
+      "id": "FORGE-0052",
+      "before": "specified",
+      "after": "blocked_external"
+    },
+    {
+      "id": "FORGE-0054",
+      "before": "specified",
+      "after": "blocked_external"
+    },
+    {
+      "id": "FORGE-0055",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0056",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0057",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0058",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0060",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0062",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0121",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0122",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0123",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0124",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0125",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0061",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0065",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0064",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0066",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0067",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0068",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0069",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0070",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0071",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0072",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0073",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0075",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0076",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0077",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0079",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0080",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0083",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0084",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0085",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0091",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0093",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0095",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0092",
+      "before": "implemented_unverified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0101",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0109",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0110",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0106",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0107",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0111",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0112",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0113",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0115",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0128",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0129",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0130",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0131",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0132",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0133",
+      "before": "implemented_unverified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0134",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0135",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0136",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0137",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0138",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0140",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0139",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0141",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0143",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0145",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0146",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0147",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0149",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0150",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0151",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0152",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0153",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0154",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0155",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0156",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0157",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0158",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0159",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0160",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0166",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0169",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0167",
+      "before": "implemented_unverified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0168",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0170",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0172",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0173",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0177",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0178",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0179",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0181",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0182",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0184",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0185",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0186",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0187",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0188",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0190",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0192",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0193",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0194",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0195",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0206",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0208",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0209",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0210",
+      "before": "specified",
+      "after": "implemented_unverified"
+    },
+    {
+      "id": "FORGE-0216",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0217",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0218",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0229",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0230",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0231",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0232",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0234",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0248",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0249",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    },
+    {
+      "id": "FORGE-0250",
+      "before": "specified",
+      "after": "local_acceptance_passed"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "profile": "disposable",
+  "namespace": "staging",
+  "kind": "deployments",
+  "observed_at": 1798615409,
+  "resource_version": "245",
+  "more": false,
+  "items": [
+    {
+      "name": "forge-api",
+      "namespace": "staging",
+      "uid": "0bd48192-ca1a-40a3-9e59-48a7ae7b5941",
+      "observed_resource_version": "242",
+      "replicas": 0,
+      "readyReplicas": 0,
+      "availableReplicas": 0,
+      "unavailableReplicas": 0,
+      "desired_replicas": 2,
+      "images": [
+        "forge-platform-api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "chromium": [
+    {
+      "width": 390,
+      "overflow": false,
+      "approval_flow": "passed"
+    },
+    {
+      "width": 820,
+      "overflow": false,
+      "approval_flow": "passed"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "approval_flow": "passed"
+    }
+  ],
+  "cross_tenant_record_hidden": true,
+  "page_errors": []
+}

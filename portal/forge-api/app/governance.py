@@ -59,6 +59,14 @@ def exact(params, keys):
 
 
 def validate(action, params):
+    from . import network_security, operations
+
+    if action == "network.firewall.evaluate":
+        return network_security.validate_firewall(params)
+    if action == "operations.runbook.execute":
+        return operations.validate_runbook_reference(params)
+    if action in operations.ACTIONS:
+        return operations.validate(action.removeprefix("operations."), params)
     if action not in ACTIONS:
         fail(
             422, "Action is not allowlisted; external or unknown-cost execution blocked"
@@ -122,8 +130,18 @@ def validate(action, params):
     return params
 
 
-def effect(tx, actor, plan, params):
+def effect(tx, actor, plan, params, key=None):
     action = plan["action"]
+    from . import network_security, operations
+
+    if action == "network.firewall.evaluate":
+        return network_security.evaluate_firewall(params)
+    if action == "operations.runbook.execute":
+        return operations.execute_runbook(tx, actor, key, params, plan)
+    if action in operations.ACTIONS:
+        return operations.write(
+            tx, actor, key, action.removeprefix("operations."), params
+        )
     if action == "network.check":
         nets = list(map(ipaddress.ip_network, params["cidrs"]))
         overlaps = [
@@ -291,6 +309,7 @@ class Governance:
             fail(403, "Role not authorized")
         if step and (not actor["stepped"] or now() - actor["stepped"] > 300):
             fail(403, "Recent password step-up required")
+        tx.set_scope(*scope(actor))
         return actor
 
     def step_up(self, token, password):
@@ -538,7 +557,7 @@ class Governance:
                         fail(409, "Invalid artifact digest record")
                 else:
                     params = validate(plan["action"], params)
-                result = effect(tx, actor, plan, params)
+                result = effect(tx, actor, plan, params, self.key)
                 tx.execute(
                     "UPDATE plans SET status='executed',result=? WHERE id=?",
                     (canon(result), pid),

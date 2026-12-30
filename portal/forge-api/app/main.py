@@ -122,3 +122,17 @@ app.add_middleware(BoundedEnterprise)
 from .infra_api import router as infra_router
 
 app.include_router(infra_router)
+
+from .operations_api import router as operations_router
+
+app.include_router(operations_router)
+
+from .telemetry import ObserveHTTP
+from .telemetry import router as telemetry_router
+
+app.include_router(telemetry_router)
+app.add_middleware(ObserveHTTP)
+
+from .tracing import TraceHTTP
+
+app.add_middleware(TraceHTTP)

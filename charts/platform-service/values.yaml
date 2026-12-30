@@ -5,6 +5,8 @@ replicaCount: 1
 image:
   repository: forge-platform-api
   tag: batch3
+  digest: ""
+  requireDigest: false
   pullPolicy: IfNotPresent
 
 containerPort: 8000
@@ -66,3 +68,14 @@ tmpSizeLimit: 64Mi
 initContainers: []
 extraVolumes: []
 extraVolumeMounts: []
+
+# Enable on clusters with a functioning metrics API.
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1

@@ -1,0 +1,1 @@
+Helm install/upgrade/rollback verified actual API declaration digest. No node or workload runtime acceptance.

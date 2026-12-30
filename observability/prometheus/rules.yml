@@ -1,0 +1,22 @@
+groups:
+  - name: forge-reliability
+    rules:
+      - record: forge:http_requests:rate5m
+        expr: sum(rate(forge_http_requests_total[5m]))
+      - record: forge:http_errors:ratio5m
+        expr: (sum(rate(forge_http_requests_total{status_class="5xx"}[5m])) or vector(0)) / sum(rate(forge_http_requests_total[5m]))
+      - alert: ForgeDown
+        expr: up{job="forge"} == 0
+        for: 1m
+        labels:
+          severity: critical
+      - alert: ForgeFastBurn
+        expr: ((sum(increase(forge_http_requests_total{status_class="5xx"}[5m])) or vector(0)) / sum(increase(forge_http_requests_total[5m])) > 0.0144) and ((sum(increase(forge_http_requests_total{status_class="5xx"}[1h])) or vector(0)) / sum(increase(forge_http_requests_total[1h])) > 0.0144) and sum(increase(forge_http_requests_total[5m])) >= 100
+        for: 2m
+        labels:
+          severity: critical
+      - alert: ForgeSlowBurn
+        expr: ((sum(increase(forge_http_requests_total{status_class="5xx"}[30m])) or vector(0)) / sum(increase(forge_http_requests_total[30m])) > 0.006) and ((sum(increase(forge_http_requests_total{status_class="5xx"}[6h])) or vector(0)) / sum(increase(forge_http_requests_total[6h])) > 0.006) and sum(increase(forge_http_requests_total[30m])) >= 100
+        for: 5m
+        labels:
+          severity: warning

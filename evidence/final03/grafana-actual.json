@@ -1,0 +1,9 @@
+{
+  "dashboard": "FORGE live HTTP operations",
+  "panel_count": 5,
+  "datasource": "forge-prometheus",
+  "request_count_via_grafana": [
+    36.0
+  ],
+  "scope": "actual local Grafana and Prometheus query APIs"
+}

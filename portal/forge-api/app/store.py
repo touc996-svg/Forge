@@ -51,8 +51,12 @@ class DB:
             tx.execute(
                 "CREATE TABLE IF NOT EXISTS forge_schema_migrations (version TEXT PRIMARY KEY, checksum TEXT NOT NULL)"
             )
+            directory = Path(__file__).parent / "data"
+            migrations = sorted(directory.glob("[0-9][0-9][0-9].sql"))
+            if self.pg:
+                migrations += sorted(directory.glob("[0-9][0-9][0-9].pg.sql"))
             for migration in sorted(
-                (Path(__file__).parent / "data").glob("[0-9][0-9][0-9].sql")
+                migrations, key=lambda p: (p.name[:3], p.name.endswith(".pg.sql"))
             ):
                 data = migration.read_bytes()
                 checksum = hashlib.sha256(data).hexdigest()
@@ -77,6 +81,13 @@ class Tx:
     def __init__(self, conn, pg):
         self.conn = conn
         self.pg = pg
+
+    def set_scope(self, tenant, project):
+        if self.pg:
+            self.execute(
+                "SELECT set_config('forge.tenant', ?, true), set_config('forge.project', ?, true)",
+                (tenant, project),
+            )
 
     def execute(self, sql, params=()):
         return self.conn.execute(sql.replace("?", "%s") if self.pg else sql, params)

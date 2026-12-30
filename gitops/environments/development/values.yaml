@@ -1,0 +1,4 @@
+image:
+  requireDigest: true
+  digest: ""
+replicaCount: 1

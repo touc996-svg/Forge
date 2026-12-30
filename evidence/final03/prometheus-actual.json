@@ -1,0 +1,18 @@
+{
+  "source": "actual local Prometheus query API",
+  "observed_at": 1798615000.5608246,
+  "values": {
+    "up": [
+      1.0
+    ],
+    "request_count": [
+      33.0
+    ],
+    "request_rate_per_second": [
+      3.4452
+    ],
+    "p95_seconds": [
+      0.004919642857142858
+    ]
+  }
+}

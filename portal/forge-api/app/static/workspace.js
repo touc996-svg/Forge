@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id);
 let token = "", identity = null, registry = null;
 const samples = {
+  "network.firewall.evaluate": {rules:[{direction:"ingress",cidr:"10.0.0.0/24",protocol:"tcp",from_port:443,to_port:443}]},
+  "operations.runbook.execute": {name:"",version:1,digest:""},
   "network.check": {cidrs:["10.0.0.0/24","10.0.1.0/24"]},
   "artifact.digest": {content:"synthetic artifact"},
   "catalog.register": {name:"demo-service",owner:"platform",repository:"https://github.com/example/demo",lifecycle:"experimental"},
@@ -16,12 +18,14 @@ async function api(path,method="GET",body){
   return data;
 }
 function safe(fn){return async event=>{event?.preventDefault();try{await fn()}catch(e){report(e.message);if(!identity)alert(e.message)}}}
-function reset(){$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
-function overview(){$("infra-panel").hidden=true;$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
-function feature(f){$("infra-panel").hidden=true;$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
-function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);const infra=el("button","Infrastructure execution");infra.onclick=safe(async()=>{ $("heading").textContent="Infrastructure execution";$("operations").hidden=true;$("feature").hidden=true;$("infra-panel").hidden=false;$("infra-submit").hidden=!["operator","admin"].includes(identity.role);$("module-form").hidden=identity.role!=="admin";if(!$("infra-params").value)$("infra-action").onchange();await infraRefresh()});nav.append(infra);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
+function reset(){$("final-panel").hidden=true;$("final-records").replaceChildren();$("final-cost").replaceChildren();$("devops-result").replaceChildren();$("devops-profile").replaceChildren();$("tls-result").replaceChildren();$("tls-profile").replaceChildren();$("kube-profile").replaceChildren();$("kube-result").replaceChildren();$("dora-result").replaceChildren();$("compliance-result").replaceChildren();$("final-data").value="";$("final-name").value="";$("final-version").value="0";$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
+function overview(){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
+function feature(f){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
+function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);const infra=el("button","Infrastructure execution");infra.onclick=safe(async()=>{ $("final-panel").hidden=true;$("heading").textContent="Infrastructure execution";$("operations").hidden=true;$("feature").hidden=true;$("infra-panel").hidden=false;$("infra-submit").hidden=!["operator","admin"].includes(identity.role);$("module-form").hidden=identity.role!=="admin";if(!$("infra-params").value)$("infra-action").onchange();await infraRefresh()});nav.append(infra);const final=el("button","Governed records");final.onclick=safe(async()=>{$("heading").textContent="Governed records";$("operations").hidden=true;$("infra-panel").hidden=true;$("feature").hidden=true;$("final-panel").hidden=false;$("final-submit").hidden=!["operator","admin"].includes(identity.role);if(!$("final-data").value)$("final-kind").onchange();await finalRefresh()});nav.append(final);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
 async function refresh(){
+  const active=token;
   const [budget,plans,catalog,audit]=await Promise.all([api("/budget"),api("/plans"),api("/catalog"),api("/audit")]);
+  if(token!==active)return;
   $("budget").textContent=budget.limit_cents===null?"No budget approved":budget.committed_cents+" / "+budget.limit_cents+" cents committed (local)";
   $("plans").replaceChildren();
   if(!plans.length)$("plans").append(el("p","No submitted plans."));
@@ -91,3 +95,57 @@ $("module-form").onsubmit=safe(async()=>{await api("/infra/modules","POST",{name
 $("module-diff").onsubmit=safe(async()=>{const result=await api("/infra/modules/"+encodeURIComponent($("diff-name").value)+"/compare?old="+encodeURIComponent($("diff-old").value)+"&new="+encodeURIComponent($("diff-new").value));$("module-diff-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
 
 $("infra-step").onsubmit=safe(async()=>{const password=$("infra-password").value;$("infra-password").value="";await api("/step-up","POST",{password});report("Step-up verified for five minutes")});
+
+const finalSamples={
+ service:{owner:"platform",dependencies:[],documentation:"https://github.com/example/demo",lifecycle:"experimental"},
+ slo:{service:"demo-service",target_ppm:999000,window_seconds:86400,minimum_requests:100},
+ cost:{environment:"development",owner:"platform",provider:"local",period:"2026-12",cents:0,source_digest:""},
+ incident:{service:"demo-service",severity:"medium",state:"open",evidence:[]},
+ finding:{owner:"platform",control:"AC-2",severity:"high",state:"open",evidence:[]},
+ environment:{service:"demo-service",environment:"development",image_digest:"",replicas:1},
+ runbook:{steps:[{action:"network.check",parameters:{cidrs:["10.0.0.0/24","10.0.1.0/24"]}}]},
+ template:{template:"python-api",revision:1},
+ deployment:{service:"demo-service",environment:"staging",deployed:0,committed:null,status:"success",recovered:null,rework:null,source_digest:""}
+};
+$("final-kind").onchange=()=>{$("final-data").value=JSON.stringify(finalSamples[$("final-kind").value],null,2)};
+$("final-kind").onchange();
+$("final-submit").onsubmit=safe(async()=>{
+ const kind=$("final-kind").value;
+ const plan=await api("/plans","POST",{environment:"development",action:"operations."+kind,parameters:{name:$("final-name").value,base_version:Number($("final-version").value),data:JSON.parse($("final-data").value)}});
+ report("Record proposal "+plan.id+" submitted. Review and transition it in Operations overview.");
+ overview();await refresh();
+});
+async function finalRefresh(){
+ const active=token;
+ const kind=$("final-filter").value;
+ const [rows,cost,profiles,tls,kube]=await Promise.all([api("/operations/records/"+kind+"?history="+$("final-history").checked),api("/operations/cost-report"),api("/operations/devops/profiles"),api("/operations/tls/profiles"),api("/operations/kubernetes/profiles")]);
+ if(token!==active)return;
+ $("final-records").replaceChildren();
+ $("devops-profile").replaceChildren();for(const profile of profiles){const option=el("option",profile.provider+" / "+profile.name);option.value=profile.name;$("devops-profile").append(option)}$("devops-read").hidden=!["operator","admin"].includes(identity.role)||!profiles.length;if(!profiles.length)$("devops-result").replaceChildren(el("p","No approved provider profiles configured."));
+ $("tls-profile").replaceChildren();for(const profile of tls){const option=el("option",profile.name);option.value=profile.name;$("tls-profile").append(option)}$("tls-probe").hidden=!["operator","admin"].includes(identity.role)||!tls.length;if(!tls.length)$("tls-result").replaceChildren(el("p","No approved TLS endpoint profiles configured."));
+ $("kube-profile").replaceChildren();for(const profile of kube){const option=el("option",profile.name+" / "+profile.namespace);option.value=profile.name;$("kube-profile").append(option)}$("kube-read").hidden=!["operator","admin"].includes(identity.role)||!kube.length;if(!kube.length)$("kube-result").replaceChildren(el("p","No approved Kubernetes profiles configured."));
+ if(!rows.length)$("final-records").append(el("p","No approved records for this type."));
+ for(const row of rows){
+  const item=el("div","");item.className="record";
+  item.append(el("strong",row.name+" · revision "+row.version),el("p","Recorded "+new Date(row.created*1000).toLocaleString()+" · SHA-256 "+row.digest),el("pre",JSON.stringify(row.payload,null,2)));
+  if(["operator","admin"].includes(identity.role)){
+   const b=el("button","Request revision");b.onclick=()=>{$("final-kind").value=kind;$("final-name").value=row.name;$("final-version").value=row.version;$("final-data").value=JSON.stringify(row.payload,null,2);$("final-data").focus()};if(!["cost","deployment","observation"].includes(kind))item.append(b);
+   if(kind==="runbook"){const execute=el("button","Request runbook execution");execute.onclick=()=>{overview();$("action").value="operations.runbook.execute";$("params").value=JSON.stringify({name:row.name,version:row.version,digest:row.digest},null,2)};item.append(execute)}
+   if(kind==="template"){const field=el("input","");field.placeholder="Registered service name";field.setAttribute("aria-label","Registered service name");const download=el("button","Generate scaffold ZIP");download.onclick=safe(async()=>{const response=await fetch("/api/v1/enterprise/operations/scaffold/"+encodeURIComponent(row.name)+"/"+row.version+"/"+encodeURIComponent(field.value),{headers:{"Authorization":"Bearer "+token},cache:"no-store"});if(!response.ok)throw Error("Scaffold rejected");const url=URL.createObjectURL(await response.blob());const link=el("a","");link.href=url;link.download=field.value+".zip";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});item.append(field,download)}
+
+  }
+  if(kind==="slo"||kind==="incident"){const probe=el("button",kind==="slo"?"Calculate observed SLO":"Investigate observed symptoms");probe.onclick=safe(async()=>{const path=kind==="slo"?"/operations/slo-report/"+encodeURIComponent(row.name):"/operations/incident/"+encodeURIComponent(row.name)+"/context";const result=await api(path);item.append(el("pre",JSON.stringify(result,null,2)))});item.append(probe)}
+  $("final-records").append(item);
+ }
+ $("final-cost").replaceChildren(el("p",cost.source),el("pre",JSON.stringify(cost,null,2)));
+}
+$("final-refresh").onclick=safe(finalRefresh);$("final-filter").onchange=safe(finalRefresh);$("final-history").onchange=safe(finalRefresh);
+
+$("devops-read").onsubmit=safe(async()=>{const active=token;const id=$("devops-run").value;const result=await api("/operations/devops/"+encodeURIComponent($("devops-profile").value)+"/"+$("devops-kind").value+(id?"?run_id="+encodeURIComponent(id):""));if(active===token)$("devops-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+
+$("tls-probe").onsubmit=safe(async()=>{const active=token;const result=await api("/operations/tls/"+encodeURIComponent($("tls-profile").value));if(active===token)$("tls-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+
+$("dora-report").onsubmit=safe(async()=>{const active=token;const start=Date.parse($("dora-start").value)/1000,end=Date.parse($("dora-end").value)/1000;const result=await api("/operations/dora-report?start="+start+"&end="+end);if(active===token)$("dora-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+$("compliance-export").onclick=safe(async()=>{const active=token;const result=await api("/operations/compliance-evidence");if(active!==token)return;const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));const link=el("a","");link.href=url;link.download="forge-scoped-evidence.json";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$("compliance-result").replaceChildren(el("p","Signed evidence exported; not a compliance certificate."))});
+
+$("kube-read").onsubmit=safe(async()=>{const active=token;const result=await api("/operations/kubernetes/"+encodeURIComponent($("kube-profile").value)+"/"+$("kube-kind").value);if(active===token)$("kube-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});

@@ -1,0 +1,14 @@
+NAME: forge-api
+LAST DEPLOYED: Wed Dec 30 02:23:26 2026
+NAMESPACE: staging
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+Release "forge-api" has been upgraded. Happy Helming!
+NAME: forge-api
+LAST DEPLOYED: Wed Dec 30 02:23:26 2026
+NAMESPACE: staging
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+Rollback was a success! Happy Helming!

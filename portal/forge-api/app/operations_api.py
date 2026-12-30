@@ -1,0 +1,284 @@
+"""Authenticated operational records and scoped reporting."""
+
+from fastapi import APIRouter
+
+from . import operations
+from .enterprise import Service, Token
+
+router = APIRouter(prefix="/api/v1/enterprise/operations")
+
+
+@router.get("/records/{kind}")
+def records(kind: str, token: Token, service: Service, history: bool = False):
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return operations.rows(tx, actor, service.key, kind, history)
+
+
+@router.get("/cost-report")
+def costs(token: Token, service: Service):
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return operations.cost_report(operations.rows(tx, actor, service.key, "cost"))
+
+
+@router.get("/scaffold/{name}/{version}/{service_name}")
+def scaffold(
+    name: str, version: int, service_name: str, token: Token, service: Service
+):
+    from fastapi.responses import Response
+
+    from .governance import fail, identifier, scope
+    from .scaffold import python_api
+
+    identifier(service_name)
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        record = operations.get_version(
+            tx, actor, service.key, "template", name, version
+        )
+        if not tx.one(
+            "SELECT id FROM catalog WHERE tenant=? AND project=? AND name=?",
+            (*scope(actor), service_name),
+        ):
+            fail(404, "Service not registered in scoped catalog")
+        if record["payload"] != {"template": "python-api", "revision": 1}:
+            fail(409, "Unsupported approved template revision")
+        contents = python_api(service_name)
+        service.audit(
+            tx,
+            actor,
+            "scaffold.generated",
+            {"service": service_name, "template_digest": record["digest"]},
+        )
+    return Response(
+        contents,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": 'attachment; filename="' + service_name + '.zip"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get("/devops/profiles")
+def devops_profiles(token: Token, service: Service):
+    from . import devops_read
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return [
+            {"name": name, "provider": profile["provider"]}
+            for name, profile in devops_read.profiles(*scope(actor)).items()
+        ]
+
+
+@router.get("/devops/{profile}/{kind}")
+def devops_discovery(
+    profile: str, kind: str, token: Token, service: Service, run_id: int | None = None
+):
+    from . import devops_read
+    from .governance import fail, scope
+
+    if kind not in {"workflows", "runs", "artifacts"}:
+        fail(422, "Unsupported read-only operation")
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = devops_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Authorized DevOps profile not found")
+        service.audit(
+            tx, actor, "devops.read.requested", {"profile": profile, "kind": kind}
+        )
+    return devops_read.discover(selected, kind, run_id)
+
+
+@router.get("/tls/profiles")
+def tls_profiles(token: Token, service: Service):
+    from . import network_security
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return [{"name": name} for name in network_security.profiles(*scope(actor))]
+
+
+@router.get("/tls/{profile}")
+def tls_probe(profile: str, token: Token, service: Service):
+    from . import network_security
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = network_security.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Endpoint profile not found")
+        service.audit(tx, actor, "network.tls.requested", {"profile": profile})
+    result = network_security.probe(selected)
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        observation = operations.record_probe(tx, actor, service.key, result)
+        service.audit(
+            tx,
+            actor,
+            "network.tls.observed",
+            {
+                "profile": profile,
+                "observation": observation["name"],
+                "digest": observation["digest"],
+            },
+        )
+    return {**result, "observation": observation["name"]}
+
+
+@router.get("/slo-report/{name}")
+def slo_report(name: str, token: Token, service: Service):
+    import time
+
+    from .governance import fail
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        row = operations.latest(tx, actor, "slo", name)
+        if not row:
+            fail(404, "SLO not found")
+        return operations.slo_report(
+            operations.checked(service.key, row),
+            operations.rows(tx, actor, service.key, "observation"),
+            time.time(),
+        )
+
+
+@router.get("/incident/{name}/context")
+def incident_context(name: str, token: Token, service: Service):
+    from .governance import fail
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        row = operations.latest(tx, actor, "incident", name)
+        if not row:
+            fail(404, "Incident not found")
+        return operations.incident_context(
+            operations.checked(service.key, row),
+            operations.rows(tx, actor, service.key, "observation"),
+        )
+
+
+@router.get("/dora-report")
+def dora_report(start: int, end: int, token: Token, service: Service):
+    from .governance import fail
+
+    if not 0 <= start < end or end - start > 366 * 86400:
+        fail(422, "DORA interval must be at most 366 days")
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        rows = operations.rows(tx, actor, service.key, "deployment")
+        report = operations.dora([row["payload"] for row in rows], start, end)
+        return {
+            **report,
+            "source": "approved imported deployment receipts; not independently verified deployment telemetry",
+            "source_digests": [
+                row["payload"]["source_digest"]
+                for row in rows
+                if start <= row["payload"]["deployed"] < end
+            ],
+        }
+
+
+@router.get("/compliance-evidence")
+def compliance_evidence(token: Token, service: Service):
+    """Export signed scoped record metadata, not a compliance certification."""
+    import hashlib
+    import hmac
+
+    from .governance import canon, fail, now, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        audit = tx.all(
+            "SELECT * FROM audit WHERE tenant=? AND project=? ORDER BY seq LIMIT 10001",
+            scope(actor),
+        )
+        if len(audit) > 10000:
+            fail(409, "Audit export exceeds supported bound")
+        previous = "0" * 64
+        for seq, row in enumerate(audit, 1):
+            signature = hmac.new(
+                service.key,
+                canon({k: v for k, v in row.items() if k != "signature"}).encode(),
+                hashlib.sha256,
+            ).hexdigest()
+            if (
+                row["seq"] != seq
+                or row["previous"] != previous
+                or not hmac.compare_digest(signature, row["signature"])
+            ):
+                fail(409, "Audit chain integrity failure")
+            previous = row["signature"]
+        records = []
+        for kind in sorted(operations.KINDS):
+            for row in operations.rows(tx, actor, service.key, kind, history=True):
+                records.append(
+                    {
+                        k: row[k]
+                        for k in (
+                            "kind",
+                            "name",
+                            "version",
+                            "digest",
+                            "signature",
+                            "created",
+                        )
+                    }
+                )
+        payload = {
+            "tenant": actor["tenant"],
+            "project": actor["project"],
+            "generated": now(),
+            "audit_events": len(audit),
+            "audit_head": previous,
+            "records": records,
+            "scope": "integrity export; not a compliance certificate",
+        }
+        return {
+            "payload": payload,
+            "signature": hmac.new(
+                service.key, canon(payload).encode(), hashlib.sha256
+            ).hexdigest(),
+        }
+
+
+@router.get("/kubernetes/profiles")
+def kubernetes_profiles(token: Token, service: Service):
+    from . import kube_read
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return [
+            {
+                "name": name,
+                "namespace": p["namespace"],
+                "cluster_read": p["cluster_read"],
+            }
+            for name, p in kube_read.profiles(*scope(actor)).items()
+        ]
+
+
+@router.get("/kubernetes/{profile}/{kind}")
+def kubernetes_discovery(profile: str, kind: str, token: Token, service: Service):
+    from . import kube_read
+    from .governance import fail, scope
+
+    if kind not in kube_read.NAMESPACED.keys() | kube_read.CLUSTER.keys():
+        fail(422, "Unsupported Kubernetes collection")
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = kube_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Authorized Kubernetes profile not found")
+        service.audit(
+            tx, actor, "kubernetes.read.requested", {"profile": profile, "kind": kind}
+        )
+    return kube_read.discovery(selected, kind)

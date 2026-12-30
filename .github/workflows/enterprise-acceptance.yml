@@ -1,0 +1,77 @@
+# Explicitly dispatched: no paid provider calls, no publish/deployment.
+name: FORGE disposable enterprise acceptance
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_free_runner:
+        description: Confirm this disposable runner is within authorized free resources
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    if: inputs.confirm_free_runner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.2
+        env:
+          POSTGRES_PASSWORD: disposable_test_only
+          POSTGRES_DB: forge_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d forge_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install approved runtimes
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt -r requirements-dev.txt -r requirements-infra.txt
+          mkdir -p "$RUNNER_TEMP/forge-tools"
+          cd "$RUNNER_TEMP/forge-tools"
+          curl --fail --silent --show-error -LO https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip
+          echo "1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform_1.12.2_linux_amd64.zip" | sha256sum -c -
+          unzip -q terraform_1.12.2_linux_amd64.zip
+          curl --fail --silent --show-error -LO https://get.helm.sh/helm-v3.19.0-linux-amd64.tar.gz
+          echo "a7f81ce08007091b86d8bd696eb4d86b8d0f2e1b9f6c714be62f82f96a594496  helm-v3.19.0-linux-amd64.tar.gz" | sha256sum -c -
+          tar -xzf helm-v3.19.0-linux-amd64.tar.gz
+          curl --fail --silent --show-error -L -o kube-apiserver https://dl.k8s.io/release/v1.35.0/bin/linux/amd64/kube-apiserver
+          echo "999e4874de50139f40929d6a9f4844efc66ad09647dc0e84031daca4711f12b6  kube-apiserver" | sha256sum -c -
+          curl --fail --silent --show-error -L -o kubectl https://dl.k8s.io/release/v1.35.0/bin/linux/amd64/kubectl
+          echo "a2e984a18a0c063279d692533031c1eff93a262afcc0afdc517375432d060989  kubectl" | sha256sum -c -
+          chmod 700 kube-apiserver kubectl
+          curl --fail --silent --show-error -LO https://github.com/etcd-io/etcd/releases/download/v3.6.6/etcd-v3.6.6-linux-amd64.tar.gz
+          echo "887afaa4a99f22d802ccdfbe65730a5e79aa5c9ce2c8799c67e9d804c50ecedb  etcd-v3.6.6-linux-amd64.tar.gz" | sha256sum -c -
+          tar -xzf etcd-v3.6.6-linux-amd64.tar.gz
+      - name: Create non-superuser PostgreSQL runtime role
+        env:
+          PGPASSWORD: disposable_test_only
+        run: |
+          psql -h 127.0.0.1 -U postgres -d forge_test -v ON_ERROR_STOP=1 -c "CREATE ROLE forge_runner LOGIN NOSUPERUSER NOBYPASSRLS CREATEDB PASSWORD 'disposable_runner_only'"
+          psql -h 127.0.0.1 -U postgres -d forge_test -v ON_ERROR_STOP=1 -c "GRANT CREATE ON DATABASE forge_test TO forge_runner"
+      - name: Run complete local regression and engineering evidence gate
+        env:
+          FORGE_TEST_POSTGRES_URL: postgresql://forge_runner:disposable_runner_only@127.0.0.1:5432/forge_test
+          FORGE_ACCEPTANCE_OUTPUT: .forge/acceptance
+          FORGE_DR_PORT: 5432
+          FORGE_DR_USER: forge_runner
+          PGPASSWORD: disposable_runner_only
+        run: |
+          export FORGE_TERRAFORM_BIN="$RUNNER_TEMP/forge-tools/terraform"
+          export FORGE_HELM_BIN="$RUNNER_TEMP/forge-tools/linux-amd64/helm"
+          export FORGE_ANSIBLE_PLAYBOOK_BIN="$PWD/.venv/bin/ansible-playbook"
+          export KUBE_APISERVER_BIN="$RUNNER_TEMP/forge-tools/kube-apiserver"
+          export KUBECTL_BIN="$RUNNER_TEMP/forge-tools/kubectl"
+          export ETCD_BIN="$RUNNER_TEMP/forge-tools/etcd-v3.6.6-linux-amd64/etcd"
+          export FORGE_DR_BINDIR="$(pg_config --bindir)"
+          scripts/run_local_acceptance.sh

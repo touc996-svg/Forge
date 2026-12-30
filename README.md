@@ -145,3 +145,11 @@ See [Infrastructure execution](docs/ENTERPRISE-BATCH02.md) for real local
 Terraform and Ansible workflows, PostgreSQL validation, scoped read-only cloud
 discovery setup, durable job controls, and the updated evidence registry.
 No live cloud acceptance or production release is claimed.
+
+## Enterprise Final Batch 03 candidate
+
+See [Final Batch 03 implementation and acceptance evidence](docs/ENTERPRISE-FINAL03.md).
+The candidate preserves the immutable feature registry and existing worker
+controls. Do not confuse a passing local regression suite with final production
+acceptance: the independent release gate remains closed until all mandatory
+capabilities and actual release-image/runtime checks pass.

@@ -1,0 +1,12 @@
+{
+  "backup_sha256": "fe8b8668ac82a01549b49d920476c82592eca3279213ee38ea3f9da91355183c",
+  "encrypted_bytes": 23261,
+  "source": "forge_dr_source",
+  "isolated_target": "forge_dr_restored",
+  "tables": 1,
+  "rows": 1000,
+  "snapshot_verified": true,
+  "restore_seconds": 0.255,
+  "total_seconds": 0.43,
+  "rpo_scope": "exported snapshot equality; not PITR or production RPO"
+}

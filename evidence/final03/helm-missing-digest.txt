@@ -1,0 +1,3 @@
+Error: execution error at (platform-service/templates/deployment.yaml:35:20): immutable image digest required
+
+Use --debug flag to render out invalid YAML

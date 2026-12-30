@@ -1,0 +1,53 @@
+{
+  "scope": "disposable loopback HTTP routing; not Docker/Kubernetes acceptance",
+  "stable_digest": "4953db5965b93c397e6144a879a0e92162dc35f642bf826632eccf39f63adbc0",
+  "candidate_digest": "3247f2d9548037174414e1321ce1f03d0f6bdab2dbbb8f6f1bf72ce1847505a5",
+  "initial": {
+    "requests": 20,
+    "failures": 0,
+    "artifacts": {
+      "4953db5965b93c397e6144a879a0e92162dc35f642bf826632eccf39f63adbc0": 20
+    },
+    "max_latency_ms": 9.603
+  },
+  "canary": {
+    "requests": 100,
+    "failures": 0,
+    "artifacts": {
+      "3247f2d9548037174414e1321ce1f03d0f6bdab2dbbb8f6f1bf72ce1847505a5": 10,
+      "4953db5965b93c397e6144a879a0e92162dc35f642bf826632eccf39f63adbc0": 90
+    },
+    "max_latency_ms": 29.167
+  },
+  "promoted": {
+    "requests": 20,
+    "failures": 0,
+    "artifacts": {
+      "3247f2d9548037174414e1321ce1f03d0f6bdab2dbbb8f6f1bf72ce1847505a5": 20
+    },
+    "max_latency_ms": 10.75
+  },
+  "rollback": {
+    "requests": 20,
+    "failures": 0,
+    "artifacts": {
+      "4953db5965b93c397e6144a879a0e92162dc35f642bf826632eccf39f63adbc0": 20
+    },
+    "max_latency_ms": 9.456
+  },
+  "failure": {
+    "requests": 5,
+    "failures": 5,
+    "artifacts": {},
+    "max_latency_ms": 5.541
+  },
+  "post_failure_recovery": {
+    "requests": 20,
+    "failures": 0,
+    "artifacts": {
+      "4953db5965b93c397e6144a879a0e92162dc35f642bf826632eccf39f63adbc0": 20
+    },
+    "max_latency_ms": 6.749
+  },
+  "recovery_seconds": 0.0651
+}

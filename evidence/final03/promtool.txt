@@ -1,0 +1,6 @@
+Checking /workspace/scratch/2bb8cb080f20/forge-final-work/../final03-runtimes/prom.DYt0Ry/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /workspace/scratch/2bb8cb080f20/forge-final-work/../final03-runtimes/prom.DYt0Ry/prometheus.yml is valid prometheus config file syntax
+
+Checking /workspace/scratch/2bb8cb080f20/forge-final-work/../final03-runtimes/prom.DYt0Ry/rules.yml
+  SUCCESS: 5 rules found
