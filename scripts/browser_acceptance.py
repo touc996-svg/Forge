@@ -29,6 +29,9 @@ def disconnect(page):
     expect(page.locator("#password")).to_have_value("")
     expect(page.locator("#plans")).to_be_empty()
     expect(page.locator("#connect")).to_be_enabled()
+    page.reload()
+    expect(page.locator("#signin")).to_be_visible()
+    expect(page.locator("#workspace")).to_be_hidden()
 
 
 def stepup(page):
@@ -52,7 +55,10 @@ def main():
         page.locator("#final-data").fill(json.dumps({"owner":"platform","control":"AC-2","severity":"high","state":"open","evidence":[]}))
         page.locator("#final-submit").get_by_role("button").click()
         expect(page.locator("#plans")).to_contain_text("operations.finding · pending")
-        disconnect(page)
+        page.reload()
+        expect(page.locator("#workspace")).to_be_visible()
+        expect(page.locator("#identity")).to_contain_text("operator")
+        page.locator("#add-account").click()
         login(page,"approver")
         expect(page.locator("#proposal")).to_be_hidden()
         expect(page.locator("#proposal-permission")).to_contain_text("Approver access")
@@ -60,8 +66,12 @@ def main():
         stepup(page)
         page.locator("#plans").get_by_role("button",name="approve",exact=True).click()
         expect(page.locator("#plans")).to_contain_text("operations.finding · approved")
-        disconnect(page)
-        login(page,"operator")
+        page.reload()
+        expect(page.locator("#workspace")).to_be_visible()
+        expect(page.locator("#identity")).to_contain_text("approver")
+        page.locator("#account-switch").select_option(label="operator · operator")
+        expect(page.locator("#workspace")).to_be_visible()
+        expect(page.locator("#identity")).to_contain_text("operator")
         expect(page.locator("#proposal")).to_be_visible()
         expect(page.locator("#notice")).to_be_empty()
         stepup(page)
@@ -102,7 +112,7 @@ def main():
         disconnect(page)
         assert not errors, errors
         browser.close()
-    print(json.dumps({"chromium":results,"cross_tenant_record_hidden":True,"features_navigated":50,"new_job_controls_checked":7,"unauthorized_provider_denied":True,"page_errors":errors},indent=2))
+    print(json.dumps({"chromium":results,"session_refresh_and_account_switch":True,"cross_tenant_record_hidden":True,"features_navigated":50,"new_job_controls_checked":7,"unauthorized_provider_denied":True,"page_errors":errors},indent=2))
 
 
 if __name__=="__main__":

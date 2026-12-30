@@ -1,6 +1,31 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let token = "", identity = null, registry = null, generation = 0;
+const sessionKey="forge.browser.sessions.v1";
+let accounts=[], selected="";
+function restoreAccounts(){
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey)||"{}");
+    accounts=Array.isArray(saved.accounts)?saved.accounts.filter(a=>a&&typeof a.id==="string"&&typeof a.token==="string"&&typeof a.name==="string"&&typeof a.role==="string"&&Number.isFinite(a.expires)&&a.expires>Date.now()/1000).slice(0,4):[];
+    selected=accounts.some(a=>a.id===saved.selected)?saved.selected:"";
+  }catch{accounts=[];selected=""}
+}
+function saveAccounts(){
+  try{sessionStorage.setItem(sessionKey,JSON.stringify({accounts,selected}))}catch{}
+}
+function accountOptions(){
+  for(const id of ["account-switch","saved-account"]){
+    const select=$(id);select.replaceChildren();
+    const hint=el("option",id==="account-switch"?"Switch account…":"Choose connected account…");hint.value="";select.append(hint);
+    for(const a of accounts){const option=el("option",a.name+" · "+a.role);option.value=a.id;select.append(option)}
+    select.value=id==="account-switch"?selected:"";
+  }
+  $("saved-account-label").hidden=!accounts.length;
+}
+function forgetAccount(id){
+  accounts=accounts.filter(a=>a.id!==id);if(selected===id)selected="";
+  saveAccounts();accountOptions();
+}
 const samples = {
   "network.firewall.evaluate": {rules:[{direction:"ingress",cidr:"10.0.0.0/24",protocol:"tcp",from_port:443,to_port:443}]},
   "operations.runbook.execute": {name:"",version:1,digest:""},
@@ -35,7 +60,7 @@ async function api(path,method="GET",body){
     return result;
   }catch(error){
     if(active!==generation)throw new DOMException("Session ended","AbortError");
-    if(error.status===401 && path!=="/step-up"){reset();$("signin-notice").textContent="Session expired or revoked. Connect again."}
+    if(error.status===401 && path!=="/step-up"){forgetAccount(selected);reset();accountOptions();$("signin-notice").textContent="This session expired or was revoked. Choose another connected account or connect again."}
     throw error;
   }
 }
@@ -62,48 +87,76 @@ async function refresh(){
   $("budget").textContent=budget.limit_cents===null?"No budget approved":budget.committed_cents+" / "+budget.limit_cents+" cents committed (local)";
   $("plans").replaceChildren();
   if(!plans.length)$("plans").append(el("p","No submitted plans."));
-  for(const p of plans){const row=el("div","");row.className="record";row.append(el("strong",p.action+" · "+p.status),el("pre",JSON.stringify({id:p.id,digest:p.digest,environment:p.environment,review:p.review,result:p.result},null,2)));
+  for(const p of plans){const row=el("div","");row.className="record";
+    const expired=["pending","approved"].includes(p.status)&&(p.expires<=Date.now()/1000||(p.status==="approved"&&p.approval_expires<=Date.now()/1000));
+    row.append(el("strong",p.action+" · "+(expired?"expired":p.status)),el("pre",JSON.stringify({id:p.id,digest:p.digest,environment:p.environment,review:p.review,result:p.result},null,2)));
+    if(expired){row.append(el("p","Expired — submit a new plan for independent approval."));$("plans").append(row);continue}
     const actions=[];if(p.status==="pending"&&p.requester!==identity.id&&["approver","admin"].includes(identity.role)&&(p.environment!=="staging"||identity.role==="admin"))actions.push("approve");if(p.status==="approved"&&p.requester===identity.id&&["operator","admin"].includes(identity.role))actions.push("execute");if(["approved","pending"].includes(p.status)&&["operator","admin"].includes(identity.role)&&(p.requester===identity.id||identity.role==="admin"))actions.push("cancel");
     for(const verb of actions){const b=el("button",verb);b.onclick=safe(async()=>{await api("/plans/"+p.id+"/"+verb,"POST",{digest:p.digest});report("Plan "+verb+" completed");await refresh()});row.append(b)}$("plans").append(row);}
   $("catalog").replaceChildren(el("pre",catalog.length?JSON.stringify(catalog,null,2):"No registered services."));
   $("audit").replaceChildren(el("p",(audit.valid?"HMAC chain verified":"Audit chain integrity failure")+" · "+audit.count+" stored events"),el("pre",JSON.stringify(audit.events,null,2)));
 }
+async function activateAccount(account){
+  reset();selected=account.id||"";token=account.token;saveAccounts();
+  const active=generation;
+  const [me,features]=await Promise.all([api("/me"),api("/registry")]);
+  if(active!==generation)throw new DOMException("Session ended","AbortError");
+  identity=me;registry=features;
+  const previous=accounts.find(a=>a.id===me.id);
+  accounts=accounts.filter(a=>a.id!==me.id);
+  accounts.push({id:me.id,name:me.name,role:me.role,token:account.token,expires:account.expires});
+  selected=me.id;saveAccounts();accountOptions();
+  // Reconnecting the same identity replaces only its old browser session.
+  if(previous&&previous.token!==token)request("/session/disconnect",previous.token,"POST",undefined,AbortSignal.timeout(10000)).catch(()=>{});
+  $("identity").textContent=identity.name+" · "+identity.role;
+  $("scope").textContent=identity.tenant+" / "+identity.project;
+  const canRequest=["operator","admin"].includes(identity.role);
+  $("budgetForm").hidden=identity.role!=="admin";$("proposal").hidden=!canRequest;
+  $("proposal-permission").hidden=canRequest;
+  $("proposal-permission").textContent=identity.role==="approver"?"Approver access: review pending independent approvals below. Switch to an operator or admin account to request or execute plans.":"Viewer access: read-only. Switch to an operator account to request plans.";
+  menu();overview();await refresh();
+  if(active!==generation)throw new DOMException("Session ended","AbortError");
+  $("signin").hidden=true;$("workspace").hidden=false;
+}
+async function chooseAccount(id){
+  const account=accounts.find(a=>a.id===id);
+  if(!account)return;
+  if(account.expires<=Date.now()/1000){forgetAccount(id);reset();accountOptions();$("signin-notice").textContent="Session expired. Connect again.";return}
+  $("connect").disabled=true;
+  try{await activateAccount(account)}
+  catch(e){reset();accountOptions();$("signin-notice").textContent=e.name==="AbortError"?"Session unavailable. Choose another account or connect again.":e.message}
+  finally{$("connect").disabled=false}
+}
+$("account-switch").onchange=()=>chooseAccount($("account-switch").value);
+$("saved-account").onchange=()=>chooseAccount($("saved-account").value);
+$("add-account").onclick=()=>{
+  if(accounts.length>=4){report("Disconnect before adding more than four accounts.");return}
+  reset();accountOptions();$("signin-notice").textContent="Enter the other account’s issued token, or choose an existing account.";$("token").focus();
+};
 $("login").onsubmit=async event=>{
   event.preventDefault();
   if($("connect").disabled)return;
+  if(accounts.length>=4){$("signin-notice").textContent="Disconnect before adding more than four accounts.";return}
   $("connect").disabled=true;$("signin-notice").textContent="Connecting…";
-  const active=++generation, issued=$("token").value.trim();$("token").value="";
+  const issued=$("token").value.trim();$("token").value="";
   let browserToken="";
   try{
-    const session=await request("/session/connect",issued,"POST");
+    const session=await request("/session/connect",issued,"POST",undefined,AbortSignal.timeout(15000));
     browserToken=session.token;
-    if(active!==generation)throw new DOMException("Session ended","AbortError");
-    token=browserToken;
-    const [me, features]=await Promise.all([api("/me"),api("/registry")]);
-    if(active!==generation)throw new DOMException("Session ended","AbortError");
-    identity=me;registry=features;
-    $("identity").textContent=identity.name+" · "+identity.role;
-    $("scope").textContent=identity.tenant+" / "+identity.project;
-    const canRequest=["operator","admin"].includes(identity.role);
-    $("budgetForm").hidden=identity.role!=="admin";$("proposal").hidden=!canRequest;
-    $("proposal-permission").hidden=canRequest;
-    $("proposal-permission").textContent=identity.role==="approver"?"Approver access: review pending independent approvals below. Connect as an operator to request or execute plans.":"Viewer access: read-only. Connect as an operator to request plans.";
-    menu();overview();await refresh();
-    $("signin").hidden=true;$("workspace").hidden=false;
+    await activateAccount({token:browserToken,expires:session.expires});
   }catch(e){
-    if(active===generation){reset();$("signin-notice").textContent=e.message}
-    if(browserToken)try{await request("/session/disconnect",browserToken,"POST")}catch{}
+    if(browserToken){const failed=accounts.find(a=>a.token===browserToken);if(failed)forgetAccount(failed.id);try{await request("/session/disconnect",browserToken,"POST",undefined,AbortSignal.timeout(10000))}catch{}}
+    reset();accountOptions();$("signin-notice").textContent=e.message;
   }finally{$("connect").disabled=false}
 };
 $("disconnect").onclick=async()=>{
-  const credential=token;
-  reset();$("connect").disabled=true;
+  const credentials=[...new Set([...accounts.map(a=>a.token),token].filter(Boolean))];
+  accounts=[];selected="";saveAccounts();reset();accountOptions();$("connect").disabled=true;
   $("signin-notice").textContent="Disconnecting…";
   try{
-    if(credential)await request("/session/disconnect",credential,"POST",undefined,AbortSignal.timeout(10000));
-    $("signin-notice").textContent="Disconnected. Connect with another issued token.";
-  }catch(e){
-    $("signin-notice").textContent=e.status===401?"Session already expired. Connect again.":"Browser signed out. Server revocation could not be confirmed; the browser session expires automatically.";
+    const outcomes=await Promise.allSettled(credentials.map(credential=>request("/session/disconnect",credential,"POST",undefined,AbortSignal.timeout(10000))));
+    const uncertain=outcomes.some(result=>result.status==="rejected"&&result.reason.status!==401);
+    $("signin-notice").textContent=uncertain?"Browser signed out. Some server revocations could not be confirmed; those sessions expire automatically.":"Disconnected. All connected accounts signed out.";
   }finally{$("connect").disabled=false;$("token").focus()}
 };
 $("reload").onclick=safe(refresh);
@@ -254,3 +307,6 @@ $("reserve-refresh").onclick=safe(async()=>{const active=token;const rows=await 
 $("graph-refresh").onclick=safe(async()=>{const active=token;const graph=await api("/operations/service-graph");if(active!==token)return;const box=$("graph-results");box.replaceChildren(el("p",graph.scope));for(const node of graph.nodes){const row=el("div","");row.className="record";row.append(el("strong",node.id+" · "+node.owner));for(const edge of graph.edges.filter(e=>e.from===node.id))row.append(el("p","Depends on → "+edge.to+(edge.resolved?"":" (no service metadata)")));box.append(row)}});
 $("evidence-list").onclick=safe(async()=>{const active=token;const rows=await api("/operations/evidence-profiles");if(active===token)$("evidence-results").replaceChildren(el("pre",JSON.stringify(rows,null,2)))});
 $("evidence-form").onsubmit=safe(async()=>{const active=token;const trace=$("evidence-trace").value;const result=await api("/operations/evidence-report/"+encodeURIComponent($("evidence-profile").value)+(trace?"?trace_id="+encodeURIComponent(trace):""));if(active===token)$("evidence-results").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+
+// Initialize after all form and navigation handlers are installed.
+restoreAccounts();accountOptions();if(selected)chooseAccount(selected);

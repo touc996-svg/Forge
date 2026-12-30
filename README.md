@@ -218,15 +218,23 @@ release authorization.
 
 Connect exchanges an operator-issued token for a separate browser-only bearer
 session, with no inherited password step-up and an expiry of at most one hour
-(or the issued token's earlier expiry). Disconnect revokes that browser session
-in the database, clears the in-memory credential and returns to the token form.
+(or the issued token's earlier expiry). Disconnect all revokes the connected browser sessions in the database, clears
+client credentials and returns to the token form.
 The original issued token remains reusable until expiry or trusted offline
 rotation; offline rotation or identity revocation deletes all of its sessions.
 If server revocation cannot be confirmed, the UI explicitly reports that fact.
-No browser storage or new credential delivery service is used.
+Short-lived browser tokens (not operator-issued tokens or passwords) are held in
+per-tab sessionStorage to survive reloads. The UI revalidates each selected
+identity against the API. Add account and the account selector support up to
+four connected identities; no role is granted by the client. Tab storage is
+readable by same-origin scripts, so this convenience is intended for the
+controlled staging/demo workspace; use a trusted browser, disconnect all when
+finished, and do not expose credentials. No persistent localStorage is used.
+Expired plans are displayed without approval or execution buttons.
 
 Approvers can review independent approvals but cannot request or execute plans;
-operators must connect separately to request and execute approved plans.
+operators must switch to their own independently authenticated account to
+request and execute approved plans.
 Existing production blocks, scope checks, signed approvals, password step-up
 and zero-cost gates are unchanged. Migration 008 adds a session kind with a
 backward-compatible issued-token default; previous migration checksums remain
