@@ -127,3 +127,14 @@ No production cloud deployment is claimed.
 - Observable systems
 - Tested recovery procedures
 - Documentation as part of delivery
+
+## Enterprise control-plane increment
+
+See [Enterprise audit](docs/ENTERPRISE-AUDIT.md) and
+[Enterprise foundation](docs/ENTERPRISE-FOUNDATION.md) for the verified archive
+baseline, current acceptance evidence, and startup instructions. The original
+health API, Helm chart and historical Kubernetes demonstration remain intact.
+The new root workspace provides governed local operations after explicit setup.
+The 250-capability registry is an acceptance ledger, not a completion claim.
+Production publishing is deliberately blocked until mandatory release evidence
+can be verified; see the linked report.

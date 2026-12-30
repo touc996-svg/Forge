@@ -23,3 +23,9 @@ portal/backstage
 .env.*
 *.bak
 .DS_Store
+.forge
+**/.forge
+*.db
+*.db-wal
+*.db-shm
+evidence

@@ -65,6 +65,7 @@ jobs:
           set -euo pipefail
 
           IMAGE="forge-platform-api:${GITHUB_SHA}"
+          docker image inspect --format '{{.Id}}' "$IMAGE" > forge-tested-image.id
 
           docker run -d \
             --rm \
@@ -91,6 +92,22 @@ jobs:
           docker logs forge-api-smoke
           echo "Container did not become healthy."
           exit 1
+
+      - name: Capture and scan the exact smoke-tested image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          version: v0.76.2
+          scan-type: image
+          image-ref: forge-platform-api:${{ github.sha }}
+          scanners: vuln
+          severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+          ignore-unfixed: false
+          format: json
+          output: forge-image-scan.json
+          exit-code: "0"
+
+      - name: Enforce strict image vulnerability gate
+        run: python scripts/check_trivy.py forge-image-scan.json "$(cat forge-tested-image.id)"
 
   # ----------------------------------------
   # SECURITY GATES
@@ -140,12 +157,22 @@ jobs:
           scan-ref: .
           scanners: vuln,misconfig,secret
           severity: CRITICAL,HIGH
-          ignore-unfixed: true
+          ignore-unfixed: false
           exit-code: "1"
 
   # ----------------------------------------
   # PUBLISH ONLY AFTER ALL GATES PASS
   # ----------------------------------------
+
+  release-acceptance:
+    name: Independent deployment and recovery acceptance
+    runs-on: ubuntu-24.04
+    needs: [quality, security]
+    steps:
+      - name: Block publish until independent runtime evidence gates are implemented
+        run: |
+          echo "Release blocked: signed image identity, observed restore, verified rollback and deployment evidence are not yet implemented in this increment."
+          exit 1
 
   publish:
     name: Publish Secure Image to GHCR
@@ -155,6 +182,7 @@ jobs:
     needs:
       - quality
       - security
+      - release-acceptance
 
     runs-on: ubuntu-24.04
 
