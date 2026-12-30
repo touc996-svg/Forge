@@ -1,0 +1,23 @@
+{
+  "unique_tests": 405,
+  "test_status": {
+    "passed": 404,
+    "failure": 0,
+    "error": 0,
+    "skipped": 1
+  },
+  "features_registered": 50,
+  "capabilities_registered": 250,
+  "capability_status": {
+    "blocked_external": 20,
+    "implemented_unverified": 80,
+    "specified": 67,
+    "local_acceptance_passed": 83
+  },
+  "engineering_gate_passed": false,
+  "blockers": [
+    "Mandatory suite contains a failure, error or skip",
+    "Not all capabilities have accepted evidence"
+  ],
+  "scope": "engineering evidence only; image security, trusted signature, and actual runtime deployment gates remain independent"
+}

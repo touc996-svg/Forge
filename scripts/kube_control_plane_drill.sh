@@ -53,15 +53,30 @@ NEW="sha256:$(printf 'b%.0s' {1..64})"
 test "$("$KUBECTL_BIN" -n staging get deployment forge-api -o jsonpath='{.spec.template.spec.containers[0].image}')" = "forge-platform-api@$OLD"
 "$HELM_BIN" upgrade forge-api charts/platform-service -n staging -f gitops/environments/staging/values.yaml --set "image.digest=$NEW" --wait=false >> "$OUT/helm-control-plane.txt"
 test "$("$KUBECTL_BIN" -n staging get deployment forge-api -o jsonpath='{.spec.template.spec.containers[0].image}')" = "forge-platform-api@$NEW"
+export FORGE_KUBE_SECRET_DRILL="$("$KUBECTL_BIN" -n forge-system create token forge-operator --duration=10m)"
+export FORGE_KUBE_DRILL_CA="$WORK/ca.crt"
+observe_drift(){
+  PYTHONPATH=portal/forge-api "${FORGE_TEST_PYTHON:-.venv/bin/python}" - "$1" <<'PYDRIFT'
+import hashlib,json,os,sys
+from app.kube_read import discovery
+from app.engineering_workspace import compare
+profile={"name":"disposable","host":"127.0.0.1","port":16443,"ca_file":os.environ["FORGE_KUBE_DRILL_CA"],"namespace":"staging","credential_env":"FORGE_KUBE_SECRET_DRILL","cluster_read":False}
+payload={"environment":"staging","service":"forge-api","image_digest":"forge-platform-api@sha256:"+"a"*64,"replicas":2}
+desired={"payload":payload,"version":1,"digest":hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()}
+result=compare(desired,discovery(profile,"deployments"))
+assert result["status"]==sys.argv[1],result
+print(json.dumps(result,indent=2))
+PYDRIFT
+}
+observe_drift drift > "$OUT/kubernetes-drift-before.json"
 "$HELM_BIN" rollback forge-api 1 -n staging --wait=false >> "$OUT/helm-control-plane.txt"
 test "$("$KUBECTL_BIN" -n staging get deployment forge-api -o jsonpath='{.spec.template.spec.containers[0].image}')" = "forge-platform-api@$OLD"
+observe_drift configuration_matches > "$OUT/kubernetes-drift-after.json"
 "$HELM_BIN" history forge-api -n staging -o json > "$OUT/helm-control-plane-history.json"
 "$KUBECTL_BIN" get nodes -o json > "$OUT/kubernetes-nodes.json"
 "$KUBECTL_BIN" get networkpolicies -A -o json > "$OUT/kubernetes-networkpolicy-objects.json"
 "$KUBECTL_BIN" auth can-i get pods --as=system:serviceaccount:forge-system:forge-operator -n development > "$OUT/kubernetes-rbac-allowed.txt"
 if "$KUBECTL_BIN" auth can-i get secrets --as=system:serviceaccount:forge-system:forge-operator -n development > "$OUT/kubernetes-rbac-denied.txt"; then exit 1;fi
-export FORGE_KUBE_SECRET_DRILL="$("$KUBECTL_BIN" -n forge-system create token forge-operator --duration=10m)"
-export FORGE_KUBE_DRILL_CA="$WORK/ca.crt"
 PYTHONPATH=portal/forge-api "${FORGE_TEST_PYTHON:-.venv/bin/python}" - <<'PYKUBE' > "$OUT/kubernetes-authenticated-discovery.json"
 import os,json
 from app.kube_read import discovery

@@ -1,0 +1,137 @@
+{
+  "baseline_archive_commit": "0eeb8654eba0190ef36cab956bddc820fded9893",
+  "transitions": [
+    {
+      "id": "FORGE-0102",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/kube.xml",
+        "evidence/batch04/kubernetes-drift-before.json",
+        "evidence/batch04/kubernetes-drift-after.json"
+      ]
+    },
+    {
+      "id": "FORGE-0103",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch04/kube.xml",
+        "evidence/batch04/kubernetes-drift-before.json"
+      ]
+    },
+    {
+      "id": "FORGE-0105",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/kube.xml",
+        "evidence/batch04/kubernetes-drift-after.json"
+      ]
+    },
+    {
+      "id": "FORGE-0126",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0127",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0228",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0236",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0237",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0238",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0239",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0240",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch04/infra-policy.xml"
+      ]
+    }
+  ],
+  "before": {
+    "blocked_external": 20,
+    "implemented_unverified": 75,
+    "specified": 78,
+    "local_acceptance_passed": 77
+  },
+  "after": {
+    "blocked_external": 20,
+    "implemented_unverified": 80,
+    "specified": 67,
+    "local_acceptance_passed": 83
+  }
+}

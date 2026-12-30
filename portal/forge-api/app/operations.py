@@ -25,6 +25,7 @@ KINDS = {
     "template",
     "deployment",
     "observation",
+    "terraform-policy",
 }
 ACTIONS = {"operations." + kind for kind in KINDS - {"observation"}}
 STAGES = {"development", "staging", "production"}
@@ -57,7 +58,11 @@ def validate(kind, params):
     identifier(params["name"])
     integer(params["base_version"], 0, 10**9)
     data = params["data"]
-    if kind == "service":
+    if kind == "terraform-policy":
+        from .terraform_policy import validate as validate_policy
+
+        validate_policy(data)
+    elif kind == "service":
         exact(data, {"owner", "dependencies", "documentation", "lifecycle"})
         identifier(data["owner"])
         names(data["dependencies"])
@@ -211,6 +216,11 @@ def write(tx, actor, key, kind, params):
         checked(key, previous)
     if params["base_version"] != base:
         fail(409, "Stale operational record revision")
+    if kind == "terraform-policy" and tx.one(
+        "SELECT id FROM infra_jobs WHERE tenant=? AND project=? AND workspace=? AND action='terraform.apply' AND status='running'",
+        (*scope(actor), params["name"]),
+    ):
+        fail(409, "Cannot revise policy while a workspace apply is running")
     if kind == "service":
         existing = tx.one(
             "SELECT id FROM catalog WHERE tenant=? AND project=? AND name=?",

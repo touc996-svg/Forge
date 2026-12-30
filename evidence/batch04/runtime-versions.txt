@@ -1,0 +1,10 @@
+Terraform v1.12.2
+on linux_amd64
+ansible-playbook [core 2.20.12]
+Kubernetes v1.34.1
+etcd Version: 3.6.4
+Git SHA: 5400cdc
+Go Version: go1.23.11
+Go OS/Arch: linux/amd64
+v3.19.0+g3d8990f
+Python 3.12.16

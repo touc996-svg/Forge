@@ -96,3 +96,10 @@ def test_actual_kubernetes_admission_rbac_helm_rollback(tmp_path):
     )
     assert result["items"][0]["images"][0].endswith("a" * 64)
     assert result["items"][0]["readyReplicas"] == 0
+    before = json.loads((tmp_path / "kubernetes-drift-before.json").read_text())
+    after = json.loads((tmp_path / "kubernetes-drift-after.json").read_text())
+    assert before["status"] == "drift"
+    assert before["differences"] == ["image_digest"]
+    assert after["status"] == "configuration_matches"
+    assert after["differences"] == []
+    assert before["desired_digest"] == after["desired_digest"]

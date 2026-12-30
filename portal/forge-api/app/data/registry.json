@@ -2901,36 +2901,59 @@
               "name": "Compare desired and observed infrastructure.",
               "feature": 21,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Git",
-                "provider observations"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js",
+                "portal/forge-api/app/kube_read.py",
+                "scripts/kube_control_plane_drill.sh"
               ],
-              "tests": [],
+              "entry_point": "/operations/environment-drift/{name}/{profile}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [
+                "Disposable Kubernetes control plane and Helm"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_final_kubernetes.py::test_actual_kubernetes_admission_rbac_helm_rollback"
+              ],
               "acceptance_criteria": "Compare desired and observed infrastructure. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/kube.xml",
+                "evidence/batch04/kubernetes-drift-before.json",
+                "evidence/batch04/kubernetes-drift-after.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable TLS API server and Helm declaration comparison only; no kubelet, CNI, workload health or production guarantee."
             },
             {
               "id": "FORGE-0103",
               "name": "Detect unauthorized configuration differences.",
               "feature": 21,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Git",
-                "provider observations"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js",
+                "portal/forge-api/app/kube_read.py",
+                "scripts/kube_control_plane_drill.sh"
               ],
-              "tests": [],
+              "entry_point": "/operations/environment-drift/{name}/{profile}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [
+                "Disposable Kubernetes control plane and Helm"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_final_kubernetes.py::test_actual_kubernetes_admission_rbac_helm_rollback"
+              ],
               "acceptance_criteria": "Detect unauthorized configuration differences. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/kube.xml",
+                "evidence/batch04/kubernetes-drift-before.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Disposable TLS API server and Helm declaration comparison only; no kubelet, CNI, workload health or production guarantee. Detects differences from declared state, not actor authorization or attribution."
             },
             {
               "id": "FORGE-0104",
@@ -2955,18 +2978,29 @@
               "name": "Verify convergence after reconciliation.",
               "feature": 21,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Git",
-                "provider observations"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js",
+                "portal/forge-api/app/kube_read.py",
+                "scripts/kube_control_plane_drill.sh"
               ],
-              "tests": [],
+              "entry_point": "/operations/environment-drift/{name}/{profile}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [
+                "Disposable Kubernetes control plane and Helm"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_final_kubernetes.py::test_actual_kubernetes_admission_rbac_helm_rollback"
+              ],
               "acceptance_criteria": "Verify convergence after reconciliation. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/kube.xml",
+                "evidence/batch04/kubernetes-drift-after.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable TLS API server and Helm declaration comparison only; no kubelet, CNI, workload health or production guarantee. Verified declaration convergence after actual Helm rollback."
             }
           ]
         },
@@ -3511,34 +3545,51 @@
               "name": "Register versioned security policies.",
               "feature": 26,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "OPA or equivalent"
+              "implementation_files": [
+                "portal/forge-api/app/terraform_policy.py",
+                "portal/forge-api/app/operations.py",
+                "portal/forge-api/app/infra_jobs.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/records: terraform-policy",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [
+                "Local Terraform"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_policy_registry_approval_revision_isolation"
+              ],
               "acceptance_criteria": "Register versioned security policies. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Approved immutable signed policy revisions; scope limited to generated local Terraform plans."
             },
             {
               "id": "FORGE-0127",
               "name": "Evaluate Terraform plans against policies.",
               "feature": 26,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "OPA or equivalent"
+              "implementation_files": [
+                "portal/forge-api/app/terraform_policy.py",
+                "portal/forge-api/app/operations.py",
+                "portal/forge-api/app/infra_jobs.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/jobs: terraform.plan, terraform.apply",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [
+                "Local Terraform"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_real_terraform_policy_deletion_gate",
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_policy_blocks_stale_approved_job_before_worker"
+              ],
               "acceptance_criteria": "Evaluate Terraform plans against policies. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual local Terraform plan and apply. Denied deletion and policy revision mismatch; no arbitrary HCL or cloud policy acceptance."
             },
             {
               "id": "FORGE-0128",
@@ -6043,15 +6094,24 @@
               "name": "Record repository and deployment relationships.",
               "feature": 46,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
               "external_dependencies": [],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_relationships_scope_and_missing_requirements"
+              ],
               "acceptance_criteria": "Record repository and deployment relationships. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Locally authorized catalog and signed operational records; deployment receipts are imported, not independently verified CI events."
             },
             {
               "id": "FORGE-0229",
@@ -6244,85 +6304,120 @@
               "name": "Provide environment-specific operational workspaces.",
               "feature": 48,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "provider inventory"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
               ],
-              "tests": [],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_relationships_scope_and_missing_requirements"
+              ],
               "acceptance_criteria": "Provide environment-specific operational workspaces. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Locally authorized catalog and signed operational records; deployment receipts are imported, not independently verified CI events. HTTP verified; new UI browser acceptance outstanding."
             },
             {
               "id": "FORGE-0237",
               "name": "Display application and infrastructure dependencies.",
               "feature": 48,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "provider inventory"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
               ],
-              "tests": [],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_relationships_scope_and_missing_requirements"
+              ],
               "acceptance_criteria": "Display application and infrastructure dependencies. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Locally authorized catalog and signed operational records; deployment receipts are imported, not independently verified CI events. Declared application dependencies only; not a discovered infrastructure dependency graph."
             },
             {
               "id": "FORGE-0238",
               "name": "Integrate operational documentation.",
               "feature": 48,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "provider inventory"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
               ],
-              "tests": [],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_relationships_scope_and_missing_requirements"
+              ],
               "acceptance_criteria": "Integrate operational documentation. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Locally authorized catalog and signed operational records; deployment receipts are imported, not independently verified CI events. Documentation URL surfaced, contents not fetched or validated."
             },
             {
               "id": "FORGE-0239",
               "name": "Expose approved engineering actions.",
               "feature": 48,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "provider inventory"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
               ],
-              "tests": [],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_only_current_approved_requester_actions"
+              ],
               "acceptance_criteria": "Expose approved engineering actions. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Local zero-cost approved actions exposed for requesting operator only; execution still requires original authorization and validation."
             },
             {
               "id": "FORGE-0240",
               "name": "Track service readiness and missing operational requirements.",
               "feature": 48,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "provider inventory"
+              "implementation_files": [
+                "portal/forge-api/app/engineering_workspace.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/static/index.html",
+                "portal/forge-api/app/static/workspace.js"
               ],
-              "tests": [],
+              "entry_point": "/operations/engineering-workspace/{environment}",
+              "authorization": "Scoped authenticated project records; approved mutations, read-only observation; no external cost.",
+              "external_dependencies": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch04_policy_workspace.py::test_workspace_relationships_scope_and_missing_requirements"
+              ],
               "acceptance_criteria": "Track service readiness and missing operational requirements. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch04/infra-policy.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Locally authorized catalog and signed operational records; deployment receipts are imported, not independently verified CI events. Reports missing declarations and receipts, not actual runtime readiness."
             }
           ]
         }

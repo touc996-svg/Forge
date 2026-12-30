@@ -282,3 +282,61 @@ def kubernetes_discovery(profile: str, kind: str, token: Token, service: Service
             tx, actor, "kubernetes.read.requested", {"profile": profile, "kind": kind}
         )
     return kube_read.discovery(selected, kind)
+
+
+@router.get("/engineering-workspace/{environment}")
+def engineering_workspace(environment: str, token: Token, service: Service):
+    from . import engineering_workspace as engineering
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return engineering.workspace(tx, actor, service, environment)
+
+
+@router.get("/environment-drift/{name}/{profile}")
+def environment_drift(name: str, profile: str, token: Token, service: Service):
+    from . import engineering_workspace as engineering
+    from . import kube_read
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        row = operations.latest(tx, actor, "environment", name)
+        if not row:
+            fail(404, "Environment declaration not found")
+        desired = operations.checked(service.key, row)
+        selected = kube_read.profiles(*scope(actor)).get(profile)
+        if not selected or selected["namespace"] != desired["payload"]["environment"]:
+            fail(404, "Matching approved Kubernetes profile not found")
+        service.audit(
+            tx,
+            actor,
+            "environment.drift.requested",
+            {"name": name, "profile": profile, "desired_digest": desired["digest"]},
+        )
+    observation = kube_read.discovery(selected, "deployments")
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        current = operations.latest(tx, actor, "environment", name)
+        if (
+            not current
+            or operations.checked(service.key, current)["digest"] != desired["digest"]
+            or current["version"] != desired["version"]
+            or kube_read.profiles(*scope(actor)).get(profile) != selected
+        ):
+            fail(409, "Environment revision or authorization changed during discovery")
+        result = engineering.compare(desired, observation)
+        service.audit(
+            tx,
+            actor,
+            "environment.drift.observed",
+            {
+                "name": name,
+                "profile": profile,
+                "desired_digest": desired["digest"],
+                "resource_version": result["resource_version"],
+                "status": result["status"],
+                "differences": result["differences"],
+            },
+        )
+    return result

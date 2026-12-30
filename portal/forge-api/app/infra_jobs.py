@@ -9,7 +9,7 @@ import re
 import uuid
 from pathlib import Path
 
-from . import cloud_read, infra_local, infra_modules
+from . import cloud_read, infra_local, infra_modules, terraform_policy
 from .governance import canon, exact, fail, identifier, now, scope, sha
 from .infra_runner import Cancelled, InfraError, Runner
 
@@ -177,6 +177,10 @@ class Jobs:
                     fail(409, "Source job type or workspace mismatch")
                 if action == "terraform.restore" and source["workspace"] == workspace:
                     fail(409, "Recovery requires a different workspace")
+                if action == "terraform.apply":
+                    terraform_policy.require_current(
+                        tx, actor, self.g.key, workspace, data
+                    )
                 # Bind concrete reviewed result, including saved plan/state checksums.
                 parameters = {
                     "source_id": source_id,
@@ -243,6 +247,17 @@ class Jobs:
                 or approver["role"] not in {"admin", "approver"}
             ):
                 fail(403, "Approver no longer authorized")
+        if row["action"] == "terraform.apply":
+            source = self.scoped(tx, row, row["source_id"])
+            result = self.result(source)
+            if (
+                sha(canon(result))
+                != json.loads(row["parameters"])["source_result_digest"]
+            ):
+                fail(409, "Reviewed source result changed")
+            terraform_policy.require_current(
+                tx, row, self.g.key, row["workspace"], result
+            )
         return req
 
     def transition(self, token, jid, verb, review_digest):
@@ -460,6 +475,13 @@ class Jobs:
             action = row["action"]
             if action == "terraform.plan":
                 result = infra_local.tf_plan(runner, row, params)
+                with self.g.db.transaction() as tx:
+                    policy = terraform_policy.current(
+                        tx, row, self.g.key, row["workspace"]
+                    )
+                    result["policy_decision"] = terraform_policy.evaluate(
+                        result, policy
+                    )
             elif action == "terraform.backup":
                 result = infra_local.tf_backup(runner, row, self.g.key)
             elif action == "ansible.check":

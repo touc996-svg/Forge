@@ -1,0 +1,27 @@
+{
+  "status": "configuration_matches",
+  "differences": [],
+  "desired_digest": "0e000019a72b939d36767822bf120111ecf0fce170c065c3803a824b2bc25109",
+  "desired_version": 1,
+  "service": "forge-api",
+  "environment": "staging",
+  "observed": {
+    "name": "forge-api",
+    "namespace": "staging",
+    "uid": "a6dceb49-1c49-4685-baa1-0cfbefd10954",
+    "observed_resource_version": "242",
+    "replicas": 0,
+    "readyReplicas": 0,
+    "availableReplicas": 0,
+    "unavailableReplicas": 0,
+    "desired_replicas": 2,
+    "images": [
+      "forge-platform-api@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+  },
+  "profile": "disposable",
+  "observed_at": 1798618930,
+  "resource_version": "244",
+  "more": false,
+  "scope": "image and replica declaration only; no mutation or runtime readiness claim"
+}
