@@ -4,3 +4,4 @@ psycopg[binary]==3.3.11
 
 opentelemetry-sdk==1.46.2
 opentelemetry-exporter-otlp-proto-http==1.46.2
+cryptography==50.0.0
