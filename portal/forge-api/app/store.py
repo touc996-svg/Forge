@@ -88,6 +88,19 @@ class Tx:
                 "SELECT set_config('forge.tenant', ?, true), set_config('forge.project', ?, true)",
                 (tenant, project),
             )
+            self.auth_lookup("")
+            self.worker_scan(False)
+
+    def auth_lookup(self, digest):
+        if self.pg:
+            self.execute("SELECT set_config('forge.auth_digest', ?, true)", (digest,))
+
+    def worker_scan(self, enabled):
+        if self.pg:
+            self.execute(
+                "SELECT set_config('forge.worker_scan', ?, true)",
+                ("on" if enabled else "off",),
+            )
 
     def execute(self, sql, params=()):
         return self.conn.execute(sql.replace("?", "%s") if self.pg else sql, params)

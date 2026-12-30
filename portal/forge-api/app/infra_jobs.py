@@ -7,20 +7,24 @@ import json
 import os
 import re
 import uuid
+from contextlib import ExitStack
 from pathlib import Path
 
 from . import (
     backup_policy,
+    billing_read,
     cloud_read,
     container_runtime,
     infra_local,
     infra_modules,
     ingress_control,
+    provider_actions,
     remediation,
     terraform_policy,
 )
 from .governance import canon, exact, fail, identifier, now, scope, sha
 from .infra_runner import Cancelled, InfraError, Runner
+from .infra_vault import Vault
 
 READ = {
     "terraform.plan",
@@ -29,6 +33,8 @@ READ = {
     "cloud.discover",
     "container.inspect",
     "ingress.review",
+    "provider.review",
+    "billing.discover",
 }
 MUTATIONS = {
     "terraform.apply": "terraform.plan",
@@ -38,6 +44,8 @@ MUTATIONS = {
     "ingress.apply": "ingress.review",
     "container.start": "container.inspect",
     "container.stop": "container.inspect",
+    "container.optimize": "container.inspect",
+    **{a: "provider.review" for a in provider_actions.MUTATIONS},
 }
 TERMINAL = {"succeeded", "failed", "cancelled", "interrupted"}
 IMMUTABLE = (
@@ -173,6 +181,22 @@ class Jobs:
                     fail(422, "Provide at most 8 KiB of non-secret configuration")
             elif action == "terraform.backup":
                 exact(parameters, set())
+            elif action == "provider.review":
+                exact(parameters, {"profile"})
+                p = provider_actions.resolve(actor, identifier(parameters["profile"]))
+                parameters = {"profile": p["name"], "profile_digest": sha(canon(p))}
+            elif action == "billing.discover":
+                exact(parameters, {"profile", "start", "end"})
+                p = billing_read.resolve(actor, identifier(parameters["profile"]))
+                start, end = billing_read.interval(
+                    parameters["start"], parameters["end"]
+                )
+                parameters = {
+                    "profile": p["name"],
+                    "profile_digest": sha(canon(p)),
+                    "start": start,
+                    "end": end,
+                }
             elif action == "ingress.review":
                 exact(parameters, {"profile"})
                 name = identifier(parameters["profile"])
@@ -202,9 +226,12 @@ class Jobs:
                     parameters,
                     {"source_id", "container_id"}
                     if action in container_runtime.MUTATIONS
+                    else {"source_id", "container_id", "nano_cpus"}
+                    if action == "container.optimize"
                     else {"source_id"},
                 )
                 container_id = parameters.get("container_id")
+                requested_cpus = parameters.get("nano_cpus")
                 source_id = parameters["source_id"]
                 if not isinstance(source_id, str) or not re.fullmatch(
                     r"[a-f0-9]{32}", source_id
@@ -234,12 +261,29 @@ class Jobs:
                     "source_id": source_id,
                     "source_result_digest": sha(canon(data)),
                 }
-                if action in container_runtime.MUTATIONS:
+                if action in provider_actions.MUTATIONS and (
+                    data.get("action") != action
+                    or tx.one(
+                        "SELECT id FROM infra_jobs WHERE tenant=? AND project=? AND source_id=? AND action=?",
+                        (*scope(actor), source_id, action),
+                    )
+                ):
+                    fail(409, "Provider review already used or action mismatch")
+                if (
+                    action in container_runtime.MUTATIONS
+                    or action == "container.optimize"
+                ):
                     if not isinstance(container_id, str) or not any(
                         r["id"] == container_id for r in data["containers"]
                     ):
                         fail(404, "Container not in reviewed inventory")
                     parameters["container_id"] = container_id
+                    if action == "container.optimize":
+                        target = next(
+                            r for r in data["containers"] if r["id"] == container_id
+                        )
+                        container_runtime.validate_optimization(target, requested_cpus)
+                        parameters["nano_cpus"] = requested_cpus
                 if action == "terraform.remediate":
                     parameters["remediation"] = reviewed_remediation
             row = {
@@ -469,11 +513,14 @@ class Jobs:
     def recover(self):
         with self.g.db.transaction() as tx:
             # Running jobs must never blindly replay a possibly committed mutation.
+            tx.worker_scan(True)
             stale = tx.all(
-                "SELECT * FROM infra_jobs WHERE status='running' AND heartbeat<?",
+                "SELECT id,tenant,project,requester FROM infra_jobs WHERE status='running' AND heartbeat<?",
                 (now() - 180,),
             )
+            tx.worker_scan(False)
             for row in stale:
+                tx.set_scope(*scope(row))
                 tx.execute(
                     "UPDATE infra_jobs SET status='interrupted',error='Worker lease expired; inspect state and submit a fresh plan',finished=? WHERE id=?",
                     (now(), row["id"]),
@@ -492,8 +539,17 @@ class Jobs:
 
     def claim(self, worker):
         with self.g.db.transaction() as tx:
+            tx.worker_scan(True)
+            candidate = tx.one(
+                "SELECT id,tenant,project FROM infra_jobs WHERE status='queued' ORDER BY created,id LIMIT 1"
+            )
+            tx.worker_scan(False)
+            if not candidate:
+                return None
+            tx.set_scope(*scope(candidate))
             row = tx.one(
-                "SELECT * FROM infra_jobs WHERE status='queued' ORDER BY created,id LIMIT 1"
+                "SELECT * FROM infra_jobs WHERE id=? AND status='queued'",
+                (candidate["id"],),
             )
             if not row:
                 return None
@@ -513,6 +569,7 @@ class Jobs:
 
     def poll(self, row):
         with self.g.db.transaction() as tx:
+            tx.set_scope(*scope(row))
             live = tx.one("SELECT * FROM infra_jobs WHERE id=?", (row["id"],))
             if (
                 not live
@@ -534,6 +591,7 @@ class Jobs:
 
     def source(self, row):
         with self.g.db.transaction() as tx:
+            tx.set_scope(*scope(row))
             src = self.scoped(tx, row, row["source_id"])
             result = self.result(src)
             if (
@@ -555,80 +613,116 @@ class Jobs:
             cwd = self.workspace(row)
             lock = os.open(cwd / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            runner = Runner(cwd, lambda: self.poll(row), lock, timeout=timeout)
             params = json.loads(row["parameters"])
             action = row["action"]
-            if action == "terraform.plan":
-                result = infra_local.tf_plan(runner, row, params)
-                with self.g.db.transaction() as tx:
-                    policy = terraform_policy.current(
-                        tx, row, self.g.key, row["workspace"]
-                    )
-                    result["policy_decision"] = terraform_policy.evaluate(
-                        result, policy
-                    )
-            elif action == "terraform.backup":
-                result = infra_local.tf_backup(runner, row, self.g.key)
-            elif action == "ansible.check":
-                result = infra_local.ansible_check(runner, row, params)
-            elif action in {"ingress.review", "ingress.apply"}:
-                reviewed = (
-                    self.source(row)["result"] if action == "ingress.apply" else params
+            with ExitStack() as stack:
+                runtime = (
+                    stack.enter_context(Vault(cwd, self.g.key, row))
+                    if action.startswith("terraform.")
+                    else cwd
                 )
-                p = ingress_control.profiles(*scope(row)).get(reviewed["profile"])
-                if not p or sha(canon(p)) != reviewed["profile_digest"]:
-                    raise InfraError("Local ingress authorization changed")
-                if action == "ingress.review":
-                    result = ingress_control.review(p)
-                else:
-                    # Runner's bookkeeping is appended to the reviewed source receipt.
-                    result = ingress_control.apply(
+                runner = Runner(runtime, lambda: self.poll(row), lock, timeout=timeout)
+                if action == "terraform.plan":
+                    result = infra_local.tf_plan(runner, row, params)
+                    with self.g.db.transaction() as tx:
+                        policy = terraform_policy.current(
+                            tx, row, self.g.key, row["workspace"]
+                        )
+                        result["policy_decision"] = terraform_policy.evaluate(
+                            result, policy
+                        )
+                elif action == "terraform.backup":
+                    result = infra_local.tf_backup(runner, row, self.g.key)
+                elif action == "ansible.check":
+                    result = infra_local.ansible_check(runner, row, params)
+                elif action in {"ingress.review", "ingress.apply"}:
+                    reviewed = (
+                        self.source(row)["result"]
+                        if action == "ingress.apply"
+                        else params
+                    )
+                    p = ingress_control.profiles(*scope(row)).get(reviewed["profile"])
+                    if not p or sha(canon(p)) != reviewed["profile_digest"]:
+                        raise InfraError("Local ingress authorization changed")
+                    if action == "ingress.review":
+                        result = ingress_control.review(p)
+                    else:
+                        # Runner's bookkeeping is appended to the reviewed source receipt.
+                        result = ingress_control.apply(
+                            p,
+                            {k: v for k, v in reviewed.items() if k != "steps"},
+                            lambda: self.poll(row),
+                        )
+                elif action == "provider.review":
+                    p = provider_actions.resolve(
+                        row, params["profile"], params["profile_digest"]
+                    )
+                    result = provider_actions.review(p)
+                elif action in provider_actions.MUTATIONS:
+                    reviewed = self.source(row)["result"]
+                    p = provider_actions.resolve(
+                        row, reviewed["profile"], reviewed["profile_digest"]
+                    )
+                    result = provider_actions.execute(
                         p,
                         {k: v for k, v in reviewed.items() if k != "steps"},
                         lambda: self.poll(row),
                     )
-            elif action == "container.inspect":
-                p = container_runtime.resolve(
-                    *scope(row), params["profile"], params["profile_digest"]
-                )
-                result = container_runtime.read(runner, p)
-            elif action in container_runtime.MUTATIONS:
-                reviewed = self.source(row)["result"]
-                p = container_runtime.resolve(
-                    *scope(row), reviewed["profile"], reviewed["profile_digest"]
-                )
-                cid = params["container_id"]
-                before = next(
-                    (r for r in reviewed["containers"] if r["id"] == cid), None
-                )
-                if not before:
-                    raise InfraError("Reviewed container missing")
-                result = container_runtime.change(
-                    runner, p, cid, before, action.split(".")[1]
-                )
-            elif action == "cloud.discover":
-                p = cloud_read.profiles(*scope(row)).get(params["profile"])
-                if not p or sha(canon(p)) != params["profile_digest"]:
-                    raise InfraError("Cloud authorization scope changed")
-                result = cloud_read.inventory(runner, p)
-                result["profile_digest"] = params["profile_digest"]
-            elif action in {"terraform.apply", "terraform.remediate"}:
-                result = infra_local.tf_apply(runner, self.source(row))
-                if action == "terraform.remediate":
-                    result["verification"] = infra_local.verify_convergence(runner)
-                    result["remediation"] = params["remediation"]
-            elif action == "ansible.apply":
-                result = infra_local.ansible_apply(runner, self.source(row))
-            elif action == "terraform.restore":
-                source = self.source(row)
-                backup = self.workspace(row, source["workspace"])
-                backup_lock = os.open(
-                    backup / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
-                )
-                fcntl.flock(backup_lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
-                result = infra_local.tf_restore(runner, source, backup, self.g.key)
-            else:
-                raise InfraError("Action is not registered")
+                elif action == "billing.discover":
+                    p = billing_read.resolve(
+                        row, params["profile"], params["profile_digest"]
+                    )
+                    result = billing_read.discover(p, params["start"], params["end"])
+                elif action == "container.inspect":
+                    p = container_runtime.resolve(
+                        *scope(row), params["profile"], params["profile_digest"]
+                    )
+                    result = container_runtime.read(runner, p)
+                elif (
+                    action in container_runtime.MUTATIONS
+                    or action == "container.optimize"
+                ):
+                    reviewed = self.source(row)["result"]
+                    p = container_runtime.resolve(
+                        *scope(row), reviewed["profile"], reviewed["profile_digest"]
+                    )
+                    cid = params["container_id"]
+                    before = next(
+                        (r for r in reviewed["containers"] if r["id"] == cid), None
+                    )
+                    if not before:
+                        raise InfraError("Reviewed container missing")
+                    if action == "container.optimize":
+                        result = container_runtime.optimize(
+                            runner, p, cid, before, params["nano_cpus"]
+                        )
+                    else:
+                        result = container_runtime.change(
+                            runner, p, cid, before, action.split(".")[1]
+                        )
+                elif action == "cloud.discover":
+                    p = cloud_read.profiles(*scope(row)).get(params["profile"])
+                    if not p or sha(canon(p)) != params["profile_digest"]:
+                        raise InfraError("Cloud authorization scope changed")
+                    result = cloud_read.inventory(runner, p)
+                    result["profile_digest"] = params["profile_digest"]
+                elif action in {"terraform.apply", "terraform.remediate"}:
+                    result = infra_local.tf_apply(runner, self.source(row))
+                    if action == "terraform.remediate":
+                        result["verification"] = infra_local.verify_convergence(runner)
+                        result["remediation"] = params["remediation"]
+                elif action == "ansible.apply":
+                    result = infra_local.ansible_apply(runner, self.source(row))
+                elif action == "terraform.restore":
+                    source = self.source(row)
+                    backup = self.workspace(row, source["workspace"])
+                    backup_lock = os.open(
+                        backup / ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600
+                    )
+                    fcntl.flock(backup_lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    result = infra_local.tf_restore(runner, source, backup, self.g.key)
+                else:
+                    raise InfraError("Action is not registered")
             result["steps"] = runner.steps
             if self.poll(row):
                 raise Cancelled("Cancellation or authorization withdrawal observed")
@@ -652,6 +746,7 @@ class Jobs:
             if lock is not None:
                 os.close(lock)
         with self.g.db.transaction() as tx:
+            tx.set_scope(*scope(row))
             payload = canon(result) if status == "succeeded" else None
             signature = (
                 self.sign({"job": row["digest"], "result": payload})

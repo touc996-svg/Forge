@@ -1,0 +1,23 @@
+{
+  "postgres_version": "16.2",
+  "basebackup_verified": true,
+  "streaming_state": "streaming",
+  "replication_sync_state": "async",
+  "replay_lsn_verified": true,
+  "old_primary_stopped_and_unreachable": true,
+  "promotion_verified": true,
+  "post_promotion_write_verified": true,
+  "initial_rows": 100,
+  "pitr_rows": 101,
+  "pitr_digest": "bb22fd646b8f27404cd09a0abc871d55ea3a829bfe66a121e30d213795aaa244",
+  "pitr_later_write_excluded": true,
+  "replicated_rows": 102,
+  "replicated_digest": "397860538d2a4ce52866f7bb1e08ee63b531b0143684ada20d150671ab15fec3",
+  "pitr_seconds": 0.315,
+  "failover_seconds": 0.228,
+  "total_seconds": 1.12,
+  "scope": "Disposable single-host stop fencing, asynchronous streaming replay verified before promotion; not distributed production fencing.",
+  "mode": "pitr",
+  "later_row_excluded": true,
+  "promoted_write_verified": true
+}

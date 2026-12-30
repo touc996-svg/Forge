@@ -983,11 +983,12 @@
               "feature": 7,
               "domain": 2,
               "implementation_files": [
-                "portal/forge-api/app/infra_local.py",
-                "portal/forge-api/app/infra_jobs.py",
-                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql",
                 "portal/forge-api/app/infra_api.py",
-                "portal/forge-api/app/data/002.sql"
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_vault.py"
               ],
               "entry_point": "/api/v1/enterprise/infra/jobs",
               "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
@@ -995,16 +996,16 @@
                 "Terraform 1.12.2 local built-in runtime"
               ],
               "tests": [
-                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore",
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_tampered_plan_blocked"
               ],
               "acceptance_criteria": "Protect sensitive state data. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/batch02/sqlite-retested.xml",
-                "evidence/batch02/postgres-retested.xml",
-                "evidence/batch02/local-execution-expanded.json"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Private workspace/umask and authenticated AES-GCM backup encryption verified. Active Terraform local state is plaintext and restricted to non-secret generated data; full sensitive production-state protection is not accepted. Final Batch 03 does not encrypt active Terraform state/plan files at rest; existing private filesystem permissions and encrypted backups remain."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual local Terraform plans and state encrypted with scoped AES-GCM at rest; temporary plaintext only in configured RAM/encrypted runtime. Legacy migration explicit; interrupted workspace requires manual recovery. Inputs still not an approved secret store; no remote backend."
             },
             {
               "id": "FORGE-0034",
@@ -1414,18 +1415,28 @@
               "name": "Trigger approved workflow runs.",
               "feature": 10,
               "domain": 3,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/provider_actions.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : github.dispatch",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "GitHub Actions API",
                 "approved token"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_provider_approved_job_and_replay_denied[github.dispatch]"
+              ],
               "acceptance_criteria": "Trigger approved workflow runs. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "GitHub workflow dispatch via pinned tag/commit and approved profile; tag immutability and zero billing must be guaranteed by authorized operator; provider may return no run ID, so a request receipt is not run acceptance. No live call."
             },
             {
               "id": "FORGE-0048",
@@ -1484,18 +1495,28 @@
               "name": "Cancel authorized running workflows.",
               "feature": 10,
               "domain": 3,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/provider_actions.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : github.cancel",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "GitHub Actions API",
                 "approved token"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_provider_approved_job_and_replay_denied[github.cancel]"
+              ],
               "acceptance_criteria": "Cancel authorized running workflows. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Scoped existing workflow/run identity and current status; cancellation receipt or observed cancelled conclusion. No live call."
             }
           ]
         },
@@ -1560,18 +1581,28 @@
               "name": "Trigger approved pipeline executions.",
               "feature": 11,
               "domain": 3,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/provider_actions.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : azure.run",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "Azure DevOps API",
                 "approved token"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_provider_approved_job_and_replay_denied[azure.run]"
+              ],
               "acceptance_criteria": "Trigger approved pipeline executions. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Pinned pipeline revision and commit; request and independent run lookup supported. No live Azure call."
             },
             {
               "id": "FORGE-0054",
@@ -2956,17 +2987,27 @@
               "name": "Execute approved synchronization operations.",
               "feature": 20,
               "domain": 5,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/provider_actions.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : argo.sync",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "Argo CD API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_provider_approved_job_and_replay_denied[argo.sync]"
+              ],
               "acceptance_criteria": "Execute approved synchronization operations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Pinned single-source application spec/project/commit, no force or prune. Actual Argo mutation unverified; no live instance."
             }
           ]
         },
@@ -3265,12 +3306,12 @@
               "feature": 23,
               "domain": 6,
               "implementation_files": [
-                "scripts/release_bundle.py",
+                "requirements-dev.txt",
+                "requirements-infra.txt",
+                "requirements.txt",
                 "scripts/build_release_candidate.sh",
                 "scripts/check_trivy.py",
-                "requirements.txt",
-                "requirements-dev.txt",
-                "requirements-infra.txt"
+                "scripts/release_bundle.py"
               ],
               "entry_point": "pip-audit; Trivy candidate script; scripts/check_trivy.py",
               "authorization": "Scoped authenticated roles; protected writes use the existing independent approval and step-up flow.",
@@ -3283,12 +3324,12 @@
               ],
               "acceptance_criteria": "Scan application dependencies. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/final03/integrated-sqlite.xml",
-                "evidence/final03/integrated-postgres.xml",
-                "evidence/final03/python-dependency-audit.json"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/dependency-audit.json"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Actual Python dependency audit found no known vulnerabilities; strict image gate unit-tested. Actual release image scan not executed."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual pip-audit of all three requirements files found no known vulnerabilities. Release image scan remains blocked and is separately tracked."
             },
             {
               "id": "FORGE-0112",
@@ -4319,8 +4360,8 @@
               "feature": 30,
               "domain": 7,
               "implementation_files": [
-                "portal/forge-api/app/tracing.py",
-                "observability/opentelemetry/collector.yml"
+                "observability/opentelemetry/collector.yml",
+                "portal/forge-api/app/tracing.py"
               ],
               "entry_point": "TraceHTTP W3C propagation; OTLP export",
               "authorization": "Scoped authenticated roles; protected writes use the existing independent approval and step-up flow.",
@@ -4331,11 +4372,11 @@
               ],
               "acceptance_criteria": "Capture distributed request spans. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/final03/integrated-sqlite.xml",
-                "evidence/final03/integrated-postgres.xml"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Real parent trace context and exported spans with correlation IDs; no multi-service distributed tracing backend or visualization."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual OpenTelemetry parent propagation and protobuf HTTP export to disposable receiver; multi-service backend production deployment not accepted."
             },
             {
               "id": "FORGE-0148",
@@ -5276,7 +5317,8 @@
               "feature": 37,
               "domain": 9,
               "implementation_files": [
-                "scripts/pg_wal_drill.py"
+                "scripts/pg_wal_drill.py",
+                "scripts/postgres_physical_drill.py"
               ],
               "entry_point": "scripts/pg_wal_drill.py --mode pitr",
               "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
@@ -5289,10 +5331,12 @@
               ],
               "acceptance_criteria": "Execute supported PostgreSQL point-in-time recovery. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/completion/targeted.xml"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/physical-recovery.json"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "New disposable local cluster WAL archive and named restore-point drill; not executed here; no production PITR."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual disposable PostgreSQL 16.2 named restore point excludes later committed WAL row; no production PITR or distributed recovery claim."
             },
             {
               "id": "FORGE-0184",
@@ -5424,7 +5468,8 @@
               "feature": 38,
               "domain": 9,
               "implementation_files": [
-                "scripts/pg_wal_drill.py"
+                "scripts/pg_wal_drill.py",
+                "scripts/postgres_physical_drill.py"
               ],
               "entry_point": "scripts/pg_wal_drill.py --mode failover",
               "authorization": "Explicit scoped operator-approved local profile; independent signed approval for mutation; WAL drill operator-only disposable runtime.",
@@ -5437,10 +5482,12 @@
               ],
               "acceptance_criteria": "Execute supported controlled failover with fencing. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/completion/targeted.xml"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/physical-recovery.json"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Disposable primary stop and standby promotion drill; not executed here; local process fencing only."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual streaming replay, old owned primary stopped and connection denied before standby promotion; single-host process fencing only."
             },
             {
               "id": "FORGE-0190",
@@ -5448,6 +5495,8 @@
               "feature": 38,
               "domain": 9,
               "implementation_files": [
+                "scripts/pg_wal_drill.py",
+                "scripts/postgres_physical_drill.py",
                 "scripts/progressive_drill.py",
                 "scripts/recovery_drill.py"
               ],
@@ -5455,18 +5504,17 @@
               "authorization": "Scoped authenticated roles; protected writes use the existing independent approval and step-up flow.",
               "external_dependencies": [],
               "tests": [
-                "portal/forge-api/tests/test_final_progressive.py::test_actual_http_canary_promotion_rollback_and_failure",
+                "portal/forge-api/tests/test_completion.py::test_disposable_pg_wal_drill[failover]",
                 "portal/forge-api/tests/test_final_recovery.py::test_actual_pg_dump_encrypted_restore"
               ],
               "acceptance_criteria": "Verify post-recovery availability and data consistency. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/final03/integrated-sqlite.xml",
-                "evidence/final03/integrated-postgres.xml",
-                "evidence/final03/loopback-progressive.json",
-                "evidence/final03/postgres-restore.json"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/physical-recovery.json"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Local traffic failover and snapshot restoration exercised separately; no controlled replicated service fencing or production failover."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual snapshot equality and streaming replay plus promoted-writer check. No production RPO/RTO or split-brain guarantee."
             }
           ]
         }
@@ -5485,17 +5533,27 @@
               "name": "Retrieve available provider billing and usage records.",
               "feature": 39,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/billing_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : billing.discover",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "provider billing API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_billing_usage_contract_and_scope"
+              ],
               "acceptance_criteria": "Retrieve available provider billing and usage records. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Azure consumption usage detail read from scoped subscription, bounded first page with explicit incompleteness; no live provider call, AWS/GCP billing adapters remain absent."
             },
             {
               "id": "FORGE-0192",
@@ -5645,11 +5703,11 @@
               "feature": 40,
               "domain": 10,
               "implementation_files": [
+                "portal/forge-api/app/data/004.pg.sql",
+                "portal/forge-api/app/data/004.sql",
                 "portal/forge-api/app/finance.py",
                 "portal/forge-api/app/governance.py",
-                "portal/forge-api/app/operations_api.py",
-                "portal/forge-api/app/data/004.sql",
-                "portal/forge-api/app/data/004.pg.sql"
+                "portal/forge-api/app/operations_api.py"
               ],
               "entry_point": "/operations/cost-estimate",
               "authorization": "Authenticated tenant/project scope; independent approval for governed actions; no paid dispatch.",
@@ -5659,10 +5717,11 @@
               ],
               "acceptance_criteria": "Estimate supported operation costs before execution. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
-                "evidence/consolidation/targeted.xml"
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml"
               ],
-              "status": "implemented_unverified",
-              "known_limitations": "Estimate from declared rate and quantity; not provider price or verified quote."
+              "status": "local_acceptance_passed",
+              "known_limitations": "Bounded local planning arithmetic from approved declared unit-rate and quantity; no verified provider quote."
             },
             {
               "id": "FORGE-0198",
@@ -5696,20 +5755,26 @@
               "feature": 40,
               "domain": 10,
               "implementation_files": [
-                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/data/001.sql",
                 "portal/forge-api/app/enterprise.py",
-                "portal/forge-api/app/data/001.sql"
+                "portal/forge-api/app/finance.py",
+                "portal/forge-api/app/governance.py",
+                "portal/forge-api/app/infra_jobs.py"
               ],
               "entry_point": "/plans",
               "authorization": "Scoped bearer; administrative changes require step-up; execution requires independent approval",
               "external_dependencies": [],
               "tests": [
-                "portal/forge-api/tests/test_enterprise.py::test_unknown_action_and_budget"
+                "portal/forge-api/tests/test_enterprise.py::test_unknown_action_and_budget",
+                "portal/forge-api/tests/test_consolidation.py::test_atomic_budget_reservation_and_reconciliation"
               ],
               "acceptance_criteria": "Block operations when cost is unknown or exceeds authorization. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "implemented_unverified",
-              "known_limitations": "Unknown-cost actions rejected; positive-cost reservations not implemented."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual persistent planning reservations and unknown-cost/over-budget denial; cloud spending remains disabled."
             },
             {
               "id": "FORGE-0200",
@@ -5839,17 +5904,27 @@
               "name": "Execute approved optimization actions and measure their effects.",
               "feature": 41,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/static/workspace.js"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs : container.optimize",
+              "authorization": "Scoped operator; zero-cost configured profile; mutation requires independent approval, step-up, reviewed source digest and worker reauthorization. No arbitrary endpoint or paid execution.",
               "external_dependencies": [
                 "metrics and billing observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_final_closeout.py::test_optimization_measures_limit_and_observed_utilization"
+              ],
               "acceptance_criteria": "Execute approved optimization actions and measure their effects. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml",
+                "evidence/final-closeout/runtime-availability.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local secure running container CPU limit reduction at most 25%, pre/post Docker inspection and stats; contract test only, real Docker test blocked; no cloud resize or savings claim."
             }
           ]
         }
@@ -6875,24 +6950,29 @@
                 "portal/forge-api/app/enterprise.py",
                 "portal/forge-api/app/data/001.sql",
                 "portal/forge-api/app/data/003.pg.sql",
-                "portal/forge-api/app/operations.py"
+                "portal/forge-api/app/operations.py",
+                "portal/forge-api/app/data/007.pg.sql",
+                "portal/forge-api/app/store.py"
               ],
               "entry_point": "/api/v1/enterprise/*",
               "authorization": "Scoped bearer; administrative changes require step-up; execution requires independent approval",
               "external_dependencies": [],
               "tests": [
                 "portal/forge-api/tests/test_enterprise.py::test_scope_isolation",
-                "portal/forge-api/tests/test_final_operations.py::test_database_rls_denies_unscoped_and_other_scope"
+                "portal/forge-api/tests/test_final_operations.py::test_database_rls_denies_unscoped_and_other_scope",
+                "portal/forge-api/tests/test_final_closeout.py::test_all_legacy_tables_force_rls"
               ],
               "acceptance_criteria": "Enforce tenant and project isolation. Demonstrate actual execution and independently check the observed result.",
               "evidence": [
                 "evidence/enterprise-tests.xml",
                 "evidence/enterprise-tests.txt",
                 "evidence/final03/integrated-sqlite.xml",
-                "evidence/final03/integrated-postgres.xml"
+                "evidence/final03/integrated-postgres.xml",
+                "evidence/final-closeout/sqlite.xml",
+                "evidence/final-closeout/postgres.xml"
               ],
               "status": "local_acceptance_passed",
-              "known_limitations": "Scoped queries, not PostgreSQL RLS; SQLite only validated. Final Batch 03 adds FORCE RLS to operations_records only; legacy worker tables remain application-scoped, not universally RLS-enforced."
+              "known_limitations": "All fourteen tenant-sensitive tables use FORCE RLS locally; exact session digest lookup and trusted queue scan precede scoped access. Trusted database service/owner and worker still require deployment privilege separation; direct arbitrary SQL is not a tenant API."
             },
             {
               "id": "FORGE-0243",

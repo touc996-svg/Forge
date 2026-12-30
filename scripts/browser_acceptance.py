@@ -59,6 +59,23 @@ def main():
             expect(page.locator("#final-records")).to_contain_text("browser-finding")
             page.screenshot(path=str(OUT/f"workspace-{width}.png"),full_page=True)
             results.append({"width":width,"overflow":False,"approval_flow":"passed"})
+        # Exercise every feature's registry navigation in the real browser.
+        features=page.locator("#nav details button")
+        if features.count()!=50:
+            raise AssertionError("Expected all 50 feature navigation controls")
+        for index in range(50):
+            button=features.nth(index)
+            button.evaluate("(b)=>b.closest('details').open=true")
+            button.click()
+            expect(page.locator("#feature article")).to_have_count(5)
+        page.get_by_role("button",name="Infrastructure execution",exact=True).click()
+        for action in ("provider.review","github.dispatch","github.cancel","azure.run","argo.sync","billing.discover","container.optimize"):
+            page.locator("#infra-action").select_option(action)
+            assert isinstance(json.loads(page.locator("#infra-params").input_value()),dict)
+        page.locator("#infra-action").select_option("provider.review")
+        page.locator("#infra-params").fill(json.dumps({"profile":"not-authorized"}))
+        page.locator("#infra-submit").get_by_role("button").click()
+        expect(page.locator("#notice")).to_contain_text("No approved scoped provider profile")
         page.locator("#disconnect").click()
         login(page,"other")
         page.get_by_role("button",name="Governed records",exact=True).click()
@@ -66,7 +83,7 @@ def main():
         expect(page.locator("#final-records")).to_contain_text("No approved records")
         assert not errors, errors
         browser.close()
-    print(json.dumps({"chromium":results,"cross_tenant_record_hidden":True,"page_errors":errors},indent=2))
+    print(json.dumps({"chromium":results,"cross_tenant_record_hidden":True,"features_navigated":50,"new_job_controls_checked":7,"unauthorized_provider_denied":True,"page_errors":errors},indent=2))
 
 
 if __name__=="__main__":

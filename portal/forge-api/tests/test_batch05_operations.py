@@ -118,6 +118,7 @@ def test_real_backup_eligibility_tamper_and_retention(infra):  # noqa: F811
         report["backups"][0]["integrity_verified"] and report["backups"][0]["eligible"]
     )
     with jobs.g.db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         source = jobs.scoped(tx, backup, backup["id"])
         result = jobs.result(source)
         expired = backup_policy.eligible(

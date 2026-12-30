@@ -573,6 +573,7 @@ def test_compliance_export_scoped_signature_and_tamper(setup):
         == []
     )
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute(
             "UPDATE audit SET payload='{}' WHERE tenant='t1' AND project='p1' AND seq=1"
         )

@@ -329,6 +329,12 @@ def test_actual_local_docker_lifecycle(tmp_path):
         ]
         running = container_runtime.read(runner, profile)["containers"][0]
         assert running["stats"] is not None
+        optimized = container_runtime.optimize(
+            runner, profile, cid, running, 400_000_000
+        )
+        assert optimized["verified"] and optimized["after"]["nano_cpus"] == 400_000_000
+        assert optimized["after"]["stats"] is not None
+        running = optimized["after"]
         assert not container_runtime.change(runner, profile, cid, running, "stop")[
             "after"
         ]["running"]

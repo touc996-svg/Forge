@@ -175,6 +175,7 @@ def tf_apply(runner, source):
         raise InfraError("Terraform plan, configuration or state changed after review")
     if terraform_version(runner) != result["terraform_version"]:
         raise InfraError("Terraform binary version changed")
+    tf_init(runner)
     runner.command(
         "terraform", ["apply", "-input=false", "-no-color", "-lock-timeout=5s", name]
     )
@@ -216,6 +217,7 @@ def tf_backup(runner, job, secret):
     safe_workspace(cwd)
     if not (cwd / "terraform.tfstate").is_file():
         raise InfraError("No existing local Terraform state")
+    tf_init(runner)
     raw = runner.json("terraform", ["state", "pull"])
     if raw.get("version") != 4 or not raw.get("lineage"):
         raise InfraError("Unsupported state format")

@@ -153,3 +153,11 @@ The candidate preserves the immutable feature registry and existing worker
 controls. Do not confuse a passing local regression suite with final production
 acceptance: the independent release gate remains closed until all mandatory
 capabilities and actual release-image/runtime checks pass.
+
+### Final engineering closeout
+
+See [Final engineering closeout candidate](docs/ENTERPRISE-FINAL-CLOSEOUT.md)
+for the latest governed provider actions, local billing/optimization scope,
+PostgreSQL RLS and Terraform protection, reproducible evidence and remaining
+mandatory acceptance blockers. A passing local regression is not production
+release authorization.

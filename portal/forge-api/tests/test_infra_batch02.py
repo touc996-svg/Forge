@@ -128,6 +128,7 @@ def test_cloud_disabled_without_verified_profile(infra):
 
 def test_job_budget_required(infra):
     with infra[0][1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute("DELETE FROM budgets WHERE tenant=? AND project=?", ("t1", "p1"))
     assert (
         request(
@@ -155,6 +156,7 @@ def test_abandoned_job_not_replayed(infra):
     j = submit(infra, "terraform.plan", {"resources": {}})
     infra[1].claim("worker")
     with infra[0][1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute("UPDATE infra_jobs SET heartbeat=1 WHERE id=?", (j["id"],))
     assert infra[1].recover() == 1
     assert lookup(infra, j)["status"] == "interrupted"
@@ -179,12 +181,14 @@ def test_cancel_running_job(infra):
 def test_database_job_tampering_rejected(infra):
     j = submit(infra, "terraform.plan", {"resources": {}})
     with infra[0][1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute(
             "UPDATE infra_jobs SET parameters=? WHERE id=?",
             ('{"resources":{"other":"bad"}}', j["id"]),
         )
     assert infra[1].claim("worker") is None
     with infra[0][1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         assert (
             tx.one("SELECT status FROM infra_jobs WHERE id=?", (j["id"],))["status"]
             == "failed"
@@ -240,7 +244,17 @@ def test_real_terraform_plan_apply_backup_restore(infra):
     result = run(infra, apply)
     assert "terraform_data.demo" in result["result"]["resource_addresses"]
     state = infra[1].root / "t1" / "p1" / "demo" / "terraform.tfstate"
-    assert "root:x:" not in state.read_text()
+    from app.infra_vault import MAGIC, unseal
+
+    assert state.read_bytes().startswith(MAGIC)
+    raw = unseal(
+        infra[0][1].key,
+        {"tenant": "t1", "project": "p1", "workspace": "demo"},
+        state.name,
+        state.read_bytes(),
+    )
+    assert b"root:x:" not in raw
+    assert b"terraform_data" not in state.read_bytes()
     backup = run(infra, submit(infra, "terraform.backup", {}))
     sealed = state.parent / (backup["id"] + ".state")
     assert sealed.read_bytes().startswith(b"FORGE1")
@@ -428,7 +442,14 @@ def test_real_terraform_pinned_local_module(infra):
     approve(infra, apply)
     run(infra, apply)
     state = infra[1].root / "t1" / "p1" / "demo" / "terraform.tfstate"
-    assert "module.approved" in state.read_text()
+    from app.infra_vault import unseal
+
+    assert b"module.approved" in unseal(
+        infra[0][1].key,
+        {"tenant": "t1", "project": "p1", "workspace": "demo"},
+        state.name,
+        state.read_bytes(),
+    )
 
 
 def test_module_source_injection_forbidden(infra):
@@ -478,6 +499,7 @@ def test_migration_ledger_idempotent_and_checked(infra):
                 "005.sql",
                 "006.pg.sql",
                 "006.sql",
+                "007.pg.sql",
             ]
             if db.pg
             else ["001.sql", "002.sql", "003.sql", "004.sql", "005.sql", "006.sql"]

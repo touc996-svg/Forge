@@ -1,0 +1,12 @@
+{
+  "scan_type": "filesystem only; cached Trivy database",
+  "findings": {
+    "Vulnerabilities": {},
+    "Misconfigurations": {
+      "LOW": 53,
+      "MEDIUM": 2
+    },
+    "Secrets": {}
+  },
+  "image_scan": false
+}

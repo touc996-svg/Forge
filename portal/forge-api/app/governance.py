@@ -291,6 +291,7 @@ class Governance:
         token = secrets.token_urlsafe(32)
         hashed = password_hash(password)
         with self.db.transaction() as tx:
+            tx.set_scope(tenant, project)
             if tx.one(
                 "SELECT id FROM identities WHERE tenant=? AND project=? AND name=?",
                 (tenant, project, name),
@@ -300,16 +301,14 @@ class Governance:
                 "INSERT INTO identities(id,tenant,project,name,role,password_hash) VALUES(?,?,?,?,?,?)",
                 (*identity.values(), hashed),
             )
-            tx.execute(
-                "INSERT INTO sessions(digest,identity_id,expires) VALUES(?,?,?)",
-                (sha(token), identity["id"], now() + lifetime),
-            )
+            self.insert_session(tx, sha(token), identity, now() + lifetime)
             self.audit(tx, identity, "identity.created", {"role": role})
         return identity, token
 
     def renew_identity(self, tenant, project, name, role, password):
         """Trusted offline rotation; revoke all old session tokens."""
         with self.db.transaction() as tx:
+            tx.set_scope(tenant, project)
             actor = tx.one(
                 "SELECT * FROM identities WHERE tenant=? AND project=? AND name=?",
                 (tenant, project, name),
@@ -323,18 +322,28 @@ class Governance:
                 fail(403, "Invalid password")
             token = secrets.token_urlsafe(32)
             tx.execute("DELETE FROM sessions WHERE identity_id=?", (actor["id"],))
-            tx.execute(
-                "INSERT INTO sessions(digest,identity_id,expires) VALUES(?,?,?)",
-                (sha(token), actor["id"], now() + 86400),
-            )
+            self.insert_session(tx, sha(token), actor, now() + 86400)
             self.audit(tx, actor, "identity.session_rotated", {})
             return {
                 k: actor[k] for k in ("id", "tenant", "project", "name", "role")
             }, token
 
+    def insert_session(self, tx, digest, actor, expires):
+        if tx.pg:
+            tx.execute(
+                "INSERT INTO sessions(digest,identity_id,expires,tenant,project) VALUES(?,?,?,?,?)",
+                (digest, actor["id"], expires, *scope(actor)),
+            )
+        else:
+            tx.execute(
+                "INSERT INTO sessions(digest,identity_id,expires) VALUES(?,?,?)",
+                (digest, actor["id"], expires),
+            )
+
     def auth(self, tx, token, roles=None, step=False):
         if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
             fail(401, "Authentication required")
+        tx.auth_lookup(sha(token))
         actor = tx.one(
             "SELECT i.*,s.expires,s.stepped,s.digest AS session_digest FROM identities i JOIN sessions s ON i.id=s.identity_id WHERE s.digest=?",
             (sha(token),),

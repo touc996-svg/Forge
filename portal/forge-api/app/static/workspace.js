@@ -65,6 +65,13 @@ const infraSamples={
  "container.inspect":{profile:"approved-local"},
  "container.start":{source_id:"",container_id:""},
  "container.stop":{source_id:"",container_id:""},
+ "container.optimize":{source_id:"",container_id:"",nano_cpus:750000000},
+ "provider.review":{profile:""},
+ "github.dispatch":{source_id:""},
+ "github.cancel":{source_id:""},
+ "azure.run":{source_id:""},
+ "argo.sync":{source_id:""},
+ "billing.discover":{profile:"",start:"2026-01-01",end:"2026-01-02"},
  "ingress.review":{profile:"approved-local"},
  "ingress.apply":{source_id:""}
 };

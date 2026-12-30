@@ -1,0 +1,10 @@
+{
+  "docker_cli": false,
+  "docker_socket": false,
+  "cgroup_fs": false,
+  "configured_cloud_profiles": false,
+  "configured_provider_action_profiles": false,
+  "configured_billing_profiles": false,
+  "actual_release_image_scan": "not_executed",
+  "cloud_spending": 0
+}

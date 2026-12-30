@@ -24,6 +24,10 @@ def wait_until(predicate, seconds=30):
 
 
 def drill(bindir, mode):
+    if os.getenv("FORGE_WAL_LOOPBACK_DISPOSABLE") == "1":
+        import runpy
+        receipt = runpy.run_path(str(Path(__file__).with_name("postgres_physical_drill.py")))["drill"](bindir)
+        return {**receipt,"mode":mode,"later_row_excluded":receipt["pitr_later_write_excluded"],"promoted_write_verified":receipt["post_promotion_write_verified"]}
     if mode not in {"pitr","failover"} or os.geteuid()==0:
         raise ValueError("Non-root disposable PITR or failover mode required")
     bindir=Path(bindir).resolve()

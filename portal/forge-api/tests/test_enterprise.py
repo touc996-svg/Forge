@@ -291,6 +291,7 @@ def test_artifact_digest_redaction(setup):
     approve(setup, p)
     assert execute(setup, p)["result"]["sha256"] == expected
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         assert (
             "secret synthetic artifact"
             not in tx.one("SELECT parameters FROM plans WHERE id=?", (p["id"],))[
@@ -352,6 +353,7 @@ def test_step_up_lockout(setup):
 def test_step_up_expiry(setup):
     step(setup, "admin")
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute(
             "UPDATE sessions SET stepped=1 WHERE identity_id=?",
             (setup[2]["admin"][0]["id"],),
@@ -384,6 +386,7 @@ def test_tampered_plan(setup):
     p = propose(setup)
     approve(setup, p)
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute(
             "UPDATE plans SET parameters=? WHERE id=?",
             (canon({"cidrs": ["10.0.0.0/24", "10.0.1.0/24"]}), p["id"]),
@@ -397,6 +400,7 @@ def test_rehashed_tampering(setup):
     p = propose(setup)
     approve(setup, p)
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         row = tx.one("SELECT * FROM plans WHERE id=?", (p["id"],))
         row["parameters"] = canon({"cidrs": ["10.0.0.0/24", "10.0.1.0/24"]})
         digest = plan_digest(row)
@@ -429,6 +433,7 @@ def test_approval_expiration(setup):
     p = propose(setup)
     approve(setup, p)
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute("UPDATE plans SET approval_expires=1 WHERE id=?", (p["id"],))
     step(setup, "operator")
     assert transition(setup, p, "execute", "operator").status_code == 409
@@ -454,6 +459,7 @@ def test_audit_tampering(setup):
     approve(setup, p)
     assert request(setup, "GET", "/audit").json()["valid"] is True
     with setup[1].db.transaction() as tx:
+        tx.set_scope("t1", "p1")
         tx.execute(
             "UPDATE audit SET payload='{}' WHERE tenant='t1' AND project='p1' AND event='plan.proposed'"
         )

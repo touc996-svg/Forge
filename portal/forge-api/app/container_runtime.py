@@ -238,3 +238,56 @@ def change(runner, profile, cid, reviewed, verb):
             "Container post-action verification failed; manual inspection required"
         )
     return {"id": cid, "before": before, "after": after, "verified": True}
+
+
+def validate_optimization(reviewed, nano_cpus):
+    """Bound a single reduction at most 25%; no cost-bearing provider change."""
+    old = reviewed.get("nano_cpus")
+    stats = reviewed.get("stats")
+    if (
+        not reviewed.get("running")
+        or not reviewed["security"]["allowed"]
+        or type(old) is not int
+        or type(nano_cpus) is not int
+        or not max(100_000_000, (old * 3 + 3) // 4) <= nano_cpus < old
+        or not stats
+        or stats["cpu_percent"] >= nano_cpus / 1e9 * 30
+        or stats["memory_percent"] >= 40
+    ):
+        fail(
+            409,
+            "Optimization requires a secure running container, low observed utilization and bounded reduction",
+        )
+
+
+def optimize(runner, profile, cid, reviewed, nano_cpus):
+    validate_optimization(reviewed, nano_cpus)
+    if cid not in profile["containers"]:
+        raise InfraError("Container outside approved profile")
+    # Re-read observed utilization and exact configuration immediately before action.
+    before = next(r for r in read(runner, profile)["containers"] if r["id"] == cid)
+    validate_optimization(before, nano_cpus)
+    if before["configuration_digest"] != reviewed["configuration_digest"]:
+        raise InfraError("Container configuration changed since review")
+    runner.command(
+        "docker", args(profile, "update", "--cpus", f"{nano_cpus / 1e9:.9f}", cid)
+    )
+    after = next(r for r in read(runner, profile)["containers"] if r["id"] == cid)
+    if (
+        not after["running"]
+        or not after["security"]["allowed"]
+        or after["nano_cpus"] != nano_cpus
+        or after["image_id"] != before["image_id"]
+        or after["memory_bytes"] != before["memory_bytes"]
+    ):
+        raise InfraError(
+            "Optimization verification failed; inspect container before further action"
+        )
+    return {
+        "id": cid,
+        "before": before,
+        "after": after,
+        "verified": True,
+        "cpu_limit_delta": nano_cpus - before["nano_cpus"],
+        "scope": "local CPU limit and observed one-shot utilization; no projected savings or performance guarantee",
+    }

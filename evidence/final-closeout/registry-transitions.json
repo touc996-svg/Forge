@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "blocked_external": 20,
+    "implemented_unverified": 119,
+    "local_acceptance_passed": 111
+  },
+  "newly_implemented": [
+    47,
+    50,
+    53,
+    100,
+    191,
+    205
+  ],
+  "newly_accepted": [
+    33,
+    111,
+    147,
+    183,
+    189,
+    190,
+    197,
+    199
+  ],
+  "scope": "Local acceptance is bounded, no live provider acceptance added."
+}
