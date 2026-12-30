@@ -1,0 +1,5 @@
+Terraform v1.12.2
+on linux_amd64
+1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  ../batch02-runtimes/terraform.zip
+1eaed12ca41fcfe094da3d76a7e9aa0639ad3409c43be0103ee9f5a1ff4b7437  terraform_1.12.2_linux_amd64.zip
+ansible-playbook [core 2.20.12]

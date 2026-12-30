@@ -45,11 +45,32 @@ class DB:
             conn.close()
 
     def migrate(self):
-        sql = (Path(__file__).parent / "data/001.sql").read_text()
+        import hashlib
+
         with self.transaction() as tx:
-            for statement in sql.split(";"):
-                if statement.strip():
-                    tx.execute(statement)
+            tx.execute(
+                "CREATE TABLE IF NOT EXISTS forge_schema_migrations (version TEXT PRIMARY KEY, checksum TEXT NOT NULL)"
+            )
+            for migration in sorted(
+                (Path(__file__).parent / "data").glob("[0-9][0-9][0-9].sql")
+            ):
+                data = migration.read_bytes()
+                checksum = hashlib.sha256(data).hexdigest()
+                old = tx.one(
+                    "SELECT checksum FROM forge_schema_migrations WHERE version=?",
+                    (migration.name,),
+                )
+                if old:
+                    if old["checksum"] != checksum:
+                        raise RuntimeError("Migration checksum changed")
+                    continue
+                for statement in data.decode().split(";"):
+                    if statement.strip():
+                        tx.execute(statement)
+                tx.execute(
+                    "INSERT INTO forge_schema_migrations VALUES (?,?)",
+                    (migration.name, checksum),
+                )
 
 
 class Tx:

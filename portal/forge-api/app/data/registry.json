@@ -14,90 +14,150 @@
               "name": "Authenticate using approved AWS credentials or workload identity.",
               "feature": 1,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "AWS SDK/CLI",
                 "approved AWS identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Authenticate using approved AWS credentials or workload identity. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0002",
               "name": "Discover authorized EC2 resources.",
               "feature": 1,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "AWS SDK/CLI",
                 "approved AWS identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Discover authorized EC2 resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0003",
               "name": "Discover VPCs, subnets, and security groups.",
               "feature": 1,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "AWS SDK/CLI",
                 "approved AWS identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Discover VPCs, subnets, and security groups. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0004",
               "name": "Inspect S3 resources and configuration.",
               "feature": 1,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "AWS SDK/CLI",
                 "approved AWS identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Inspect S3 resources and configuration. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed. Bucket location and versioning are inspected; broader bucket policy inspection is not implemented."
             },
             {
               "id": "FORGE-0005",
               "name": "Retrieve actual resource operational states.",
               "feature": 1,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "AWS SDK/CLI",
                 "approved AWS identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Retrieve actual resource operational states. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             }
           ]
         },
@@ -110,90 +170,150 @@
               "name": "Authenticate using Microsoft Entra ID.",
               "feature": 2,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Azure SDK/CLI",
                 "approved Entra identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_azure_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Authenticate using Microsoft Entra ID. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0007",
               "name": "Discover subscriptions and resource groups.",
               "feature": 2,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Azure SDK/CLI",
                 "approved Entra identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_azure_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Discover subscriptions and resource groups. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed. Discovery restricted to one explicitly approved subscription/project, not organization-wide enumeration."
             },
             {
               "id": "FORGE-0008",
               "name": "Inspect Azure virtual machines.",
               "feature": 2,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Azure SDK/CLI",
                 "approved Entra identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_azure_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Inspect Azure virtual machines. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0009",
               "name": "Inspect virtual networks and storage accounts.",
               "feature": 2,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Azure SDK/CLI",
                 "approved Entra identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_azure_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Inspect virtual networks and storage accounts. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0010",
               "name": "Retrieve actual resource operational states.",
               "feature": 2,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Azure SDK/CLI",
                 "approved Entra identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_azure_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Retrieve actual resource operational states. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             }
           ]
         },
@@ -206,90 +326,150 @@
               "name": "Authenticate using approved GCP identities.",
               "feature": 3,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Google Cloud SDK",
                 "approved GCP identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_gcp_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Authenticate using approved GCP identities. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0012",
               "name": "Discover authorized cloud projects.",
               "feature": 3,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Google Cloud SDK",
                 "approved GCP identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_gcp_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Discover authorized cloud projects. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed. Discovery restricted to one explicitly approved subscription/project, not organization-wide enumeration."
             },
             {
               "id": "FORGE-0013",
               "name": "Inspect Compute Engine resources.",
               "feature": 3,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Google Cloud SDK",
                 "approved GCP identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_gcp_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Inspect Compute Engine resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0014",
               "name": "Discover VPC networks and Cloud Storage.",
               "feature": 3,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Google Cloud SDK",
                 "approved GCP identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_gcp_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Discover VPC networks and Cloud Storage. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0015",
               "name": "Retrieve actual resource operational states.",
               "feature": 3,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "Google Cloud SDK",
                 "approved GCP identity"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_gcp_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Retrieve actual resource operational states. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "blocked_external",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             }
           ]
         },
@@ -302,85 +482,145 @@
               "name": "Normalize resource metadata across providers.",
               "feature": 4,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "provider inventories"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Normalize resource metadata across providers. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0017",
               "name": "Search and filter infrastructure resources.",
               "feature": 4,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "provider inventories"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Search and filter infrastructure resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0018",
               "name": "Build source-linked resource relationships.",
               "feature": 4,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "provider inventories"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Build source-linked resource relationships. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             },
             {
               "id": "FORGE-0019",
               "name": "Track infrastructure ownership and tagging.",
               "feature": 4,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "provider inventories"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Track infrastructure ownership and tagging. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed. Only selected owner/name metadata is normalized, not a complete tagging policy."
             },
             {
               "id": "FORGE-0020",
               "name": "Detect changes between inventory snapshots.",
               "feature": 4,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/cloud_read.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/data/002.sql"
+              ],
+              "entry_point": "/api/v1/enterprise/infra/jobs: cloud.discover; /infra/inventory",
+              "authorization": "Scoped operator/admin; server-approved read-only profile and explicit zero-cost attestation; approved budget; no cloud mutation",
               "external_dependencies": [
                 "provider inventories"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_cloud_adapters.py::test_aws_scope_and_normalization",
+                "portal/forge-api/tests/test_infra_batch02.py::test_cloud_profile_scope_and_cost_attestation"
+              ],
               "acceptance_criteria": "Detect changes between inventory snapshots. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual read-only CLI adapter implemented. Synthetic response tests only; authenticated live-provider data and authorization/cost verification were unavailable. No cloud account or paid resources were accessed."
             }
           ]
         },
@@ -393,18 +633,26 @@
               "name": "Generate resource provisioning proposals.",
               "feature": 5,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py"
+              ],
+              "entry_point": "/infra/jobs terraform.plan and terraform.apply (local only)",
+              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
               "external_dependencies": [
                 "provider APIs",
                 "verified pricing"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_decommission_requires_approval"
+              ],
               "acceptance_criteria": "Generate resource provisioning proposals. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local built-in Terraform resource lifecycle implemented and tested; cloud-provider lifecycle acceptance remains blocked because paid or unknown-cost cloud mutations are prohibited."
             },
             {
               "id": "FORGE-0022",
@@ -413,7 +661,7 @@
               "domain": 1,
               "implementation_files": [],
               "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
               "external_dependencies": [
                 "provider APIs",
                 "verified pricing"
@@ -422,61 +670,85 @@
               "acceptance_criteria": "Validate provider-specific configurations. Demonstrate actual execution and independently check the observed result.",
               "evidence": [],
               "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "known_limitations": "Provider-specific provisioning validation is not implemented; only generated built-in Terraform configuration is validated. Cloud mutations are prohibited."
             },
             {
               "id": "FORGE-0023",
               "name": "Execute approved provisioning operations.",
               "feature": 5,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py"
+              ],
+              "entry_point": "/infra/jobs terraform.plan and terraform.apply (local only)",
+              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
               "external_dependencies": [
                 "provider APIs",
                 "verified pricing"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_decommission_requires_approval"
+              ],
               "acceptance_criteria": "Execute approved provisioning operations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local built-in Terraform resource lifecycle implemented and tested; cloud-provider lifecycle acceptance remains blocked because paid or unknown-cost cloud mutations are prohibited."
             },
             {
               "id": "FORGE-0024",
               "name": "Modify authorized resources through reviewed changes.",
               "feature": 5,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py"
+              ],
+              "entry_point": "/infra/jobs terraform.plan and terraform.apply (local only)",
+              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
               "external_dependencies": [
                 "provider APIs",
                 "verified pricing"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_decommission_requires_approval"
+              ],
               "acceptance_criteria": "Modify authorized resources through reviewed changes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local built-in Terraform resource lifecycle implemented and tested; cloud-provider lifecycle acceptance remains blocked because paid or unknown-cost cloud mutations are prohibited."
             },
             {
               "id": "FORGE-0025",
               "name": "Decommission resources through explicit approval.",
               "feature": 5,
               "domain": 1,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py"
+              ],
+              "entry_point": "/infra/jobs terraform.plan and terraform.apply (local only)",
+              "authorization": "Cloud writes denied; local zero-cost actions require independent review and requester step-up",
               "external_dependencies": [
                 "provider APIs",
                 "verified pricing"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_decommission_requires_approval"
+              ],
               "acceptance_criteria": "Decommission resources through explicit approval. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local built-in Terraform resource lifecycle implemented and tested; cloud-provider lifecycle acceptance remains blocked because paid or unknown-cost cloud mutations are prohibited."
             }
           ]
         }
@@ -495,85 +767,145 @@
               "name": "Initialize Terraform workspaces securely.",
               "feature": 6,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Initialize Terraform workspaces securely. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL."
             },
             {
               "id": "FORGE-0027",
               "name": "Validate infrastructure configurations.",
               "feature": 6,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Validate infrastructure configurations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL."
             },
             {
               "id": "FORGE-0028",
               "name": "Generate actual execution plans.",
               "feature": 6,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_state_change_and_stale_plan"
+              ],
               "acceptance_criteria": "Generate actual execution plans. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL."
             },
             {
               "id": "FORGE-0029",
               "name": "Apply approved, unchanged plans.",
               "feature": 6,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_tampered_plan_blocked"
+              ],
               "acceptance_criteria": "Apply approved, unchanged plans. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL."
             },
             {
               "id": "FORGE-0030",
               "name": "Persist execution outputs and receipts.",
               "feature": 6,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Persist execution outputs and receipts. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL."
             }
           ]
         },
@@ -586,90 +918,145 @@
               "name": "Configure supported state backends.",
               "feature": 7,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform",
-                "supported state backend"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Configure supported state backends. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL. Local backend and single-host workspace locks only; recovery into a new empty workspace."
             },
             {
               "id": "FORGE-0032",
               "name": "Enforce state locking.",
               "feature": 7,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform",
-                "supported state backend"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_worker_workspace_lock"
+              ],
               "acceptance_criteria": "Enforce state locking. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL. Local backend and single-host workspace locks only; recovery into a new empty workspace."
             },
             {
               "id": "FORGE-0033",
               "name": "Protect sensitive state data.",
               "feature": 7,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform",
-                "supported state backend"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Protect sensitive state data. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Private workspace/umask and authenticated AES-GCM backup encryption verified. Active Terraform local state is plaintext and restricted to non-secret generated data; full sensitive production-state protection is not accepted."
             },
             {
               "id": "FORGE-0034",
               "name": "Create and verify state backups.",
               "feature": 7,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform",
-                "supported state backend"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Create and verify state backups. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL. Local backend and single-host workspace locks only; recovery into a new empty workspace."
             },
             {
               "id": "FORGE-0035",
               "name": "Restore state through a controlled recovery workflow.",
               "feature": 7,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform",
-                "supported state backend"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_plan_apply_backup_restore"
+              ],
               "acceptance_criteria": "Restore state through a controlled recovery workflow. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Disposable local Terraform built-in terraform_data only; no remote cloud providers, third-party plugins or arbitrary HCL. Local backend and single-host workspace locks only; recovery into a new empty workspace."
             }
           ]
         },
@@ -682,85 +1069,150 @@
               "name": "Register approved Terraform modules.",
               "feature": 8,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql",
+                "portal/forge-api/app/infra_modules.py"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/modules and jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_module_registry_immutable_version_and_diff"
+              ],
               "acceptance_criteria": "Register approved Terraform modules. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Registry covers immutable generated local Terraform modules with explicit string variables and exact version pins; no arbitrary or external modules."
             },
             {
               "id": "FORGE-0037",
               "name": "Validate module interfaces.",
               "feature": 8,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql",
+                "portal/forge-api/app/infra_modules.py"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/modules and jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_module_exact_dependency_and_interface"
+              ],
               "acceptance_criteria": "Validate module interfaces. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Registry covers immutable generated local Terraform modules with explicit string variables and exact version pins; no arbitrary or external modules."
             },
             {
               "id": "FORGE-0038",
               "name": "Version reusable modules.",
               "feature": 8,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql",
+                "portal/forge-api/app/infra_modules.py"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/modules and jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_module_registry_immutable_version_and_diff"
+              ],
               "acceptance_criteria": "Version reusable modules. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Registry covers immutable generated local Terraform modules with explicit string variables and exact version pins; no arbitrary or external modules."
             },
             {
               "id": "FORGE-0039",
               "name": "Enforce dependency version constraints.",
               "feature": 8,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql",
+                "portal/forge-api/app/infra_modules.py"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/modules and jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_terraform_pinned_local_module"
+              ],
               "acceptance_criteria": "Enforce dependency version constraints. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Registry covers immutable generated local Terraform modules with explicit string variables and exact version pins; no arbitrary or external modules."
             },
             {
               "id": "FORGE-0040",
               "name": "Compare module versions and configuration changes.",
               "feature": 8,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Terraform"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql",
+                "portal/forge-api/app/infra_modules.py"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/modules and jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Terraform 1.12.2 local built-in runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_module_registry_immutable_version_and_diff"
+              ],
               "acceptance_criteria": "Compare module versions and configuration changes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Registry covers immutable generated local Terraform modules with explicit string variables and exact version pins; no arbitrary or external modules."
             }
           ]
         },
@@ -773,85 +1225,145 @@
               "name": "Execute authorized Ansible playbooks.",
               "feature": 9,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Ansible"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Ansible Core 2.20.12 local runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_ansible_check_apply_idempotence"
+              ],
               "acceptance_criteria": "Execute authorized Ansible playbooks. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated Ansible localhost managed-file playbook only; no SSH hosts, arbitrary uploaded playbooks or production configuration."
             },
             {
               "id": "FORGE-0042",
               "name": "Support configuration check mode.",
               "feature": 9,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Ansible"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Ansible Core 2.20.12 local runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_ansible_check_apply_idempotence"
+              ],
               "acceptance_criteria": "Support configuration check mode. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated Ansible localhost managed-file playbook only; no SSH hosts, arbitrary uploaded playbooks or production configuration."
             },
             {
               "id": "FORGE-0043",
               "name": "Detect infrastructure drift.",
               "feature": 9,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Ansible"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Ansible Core 2.20.12 local runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_ansible_check_apply_idempotence"
+              ],
               "acceptance_criteria": "Detect infrastructure drift. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated Ansible localhost managed-file playbook only; no SSH hosts, arbitrary uploaded playbooks or production configuration. Detects local managed-file divergence/check mode, not live cloud drift acceptance."
             },
             {
               "id": "FORGE-0044",
               "name": "Generate remediation plans.",
               "feature": 9,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Ansible"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Ansible Core 2.20.12 local runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_ansible_tamper_blocked"
+              ],
               "acceptance_criteria": "Generate remediation plans. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated Ansible localhost managed-file playbook only; no SSH hosts, arbitrary uploaded playbooks or production configuration."
             },
             {
               "id": "FORGE-0045",
               "name": "Apply approved corrections and verify convergence.",
               "feature": 9,
               "domain": 2,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Ansible"
+              "implementation_files": [
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_runner.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/data/002.sql"
               ],
-              "tests": [],
+              "entry_point": "/api/v1/enterprise/infra/jobs",
+              "authorization": "Scoped operator/admin, approved zero-cost budget; mutation requires independent approval, exact digest, requester step-up, worker reauthorization",
+              "external_dependencies": [
+                "Ansible Core 2.20.12 local runtime"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_infra_batch02.py::test_real_ansible_check_apply_idempotence"
+              ],
               "acceptance_criteria": "Apply approved corrections and verify convergence. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch02/sqlite-retested.xml",
+                "evidence/batch02/postgres-retested.xml",
+                "evidence/batch02/local-execution-expanded.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated Ansible localhost managed-file playbook only; no SSH hosts, arbitrary uploaded playbooks or production configuration."
             }
           ]
         }

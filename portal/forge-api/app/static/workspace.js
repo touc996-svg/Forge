@@ -16,10 +16,10 @@ async function api(path,method="GET",body){
   return data;
 }
 function safe(fn){return async event=>{event?.preventDefault();try{await fn()}catch(e){report(e.message);if(!identity)alert(e.message)}}}
-function reset(){token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
-function overview(){$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
-function feature(f){$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
-function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
+function reset(){$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
+function overview(){$("infra-panel").hidden=true;$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
+function feature(f){$("infra-panel").hidden=true;$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
+function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);const infra=el("button","Infrastructure execution");infra.onclick=safe(async()=>{ $("heading").textContent="Infrastructure execution";$("operations").hidden=true;$("feature").hidden=true;$("infra-panel").hidden=false;$("infra-submit").hidden=!["operator","admin"].includes(identity.role);$("module-form").hidden=identity.role!=="admin";if(!$("infra-params").value)$("infra-action").onchange();await infraRefresh()});nav.append(infra);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
 async function refresh(){
   const [budget,plans,catalog,audit]=await Promise.all([api("/budget"),api("/plans"),api("/catalog"),api("/audit")]);
   $("budget").textContent=budget.limit_cents===null?"No budget approved":budget.committed_cents+" / "+budget.limit_cents+" cents committed (local)";
@@ -38,3 +38,56 @@ $("budgetForm").onsubmit=safe(async()=>{await api("/budget","PUT",{limit_cents:N
 $("action").onchange=()=>{$("params").value=JSON.stringify(samples[$("action").value],null,2)};
 $("action").onchange();
 $("proposal").onsubmit=safe(async()=>{await api("/plans","POST",{environment:$("environment").value,action:$("action").value,parameters:JSON.parse($("params").value)});report("Plan submitted");await refresh()});
+
+
+const infraSamples={
+ "terraform.plan":{resources:{demo:"synthetic-local-value"}},
+ "terraform.backup":{},
+ "ansible.check":{content:"synthetic managed configuration"},
+ "cloud.discover":{profile:"approved-profile"},
+ "terraform.apply":{source_id:""},
+ "terraform.restore":{source_id:""},
+ "ansible.apply":{source_id:""}
+};
+$("infra-action").onchange=()=>{$("infra-params").value=JSON.stringify(infraSamples[$("infra-action").value],null,2)};
+$("infra-action").onchange();
+async function inventoryRefresh(){
+ const active=token;const result=await api("/infra/inventory?q="+encodeURIComponent($("infra-query").value));
+ if(token!==active)return;const target=$("infra-inventory");target.replaceChildren();
+ if(!result.length)target.append(el("p","No successful live discovery snapshots."));
+ for(const snapshot of result){const section=el("div","");section.className="record";section.append(el("strong",snapshot.provider+" / "+snapshot.profile),el("p","Source job "+snapshot.snapshot_id+" · "+new Date(snapshot.observed_at*1000).toLocaleString()));
+  if(snapshot.drift)section.append(el("p","Drift: "+snapshot.drift.added.length+" added, "+snapshot.drift.removed.length+" removed, "+snapshot.drift.changed.length+" changed"));
+  else section.append(el("p","A second successful snapshot is required to measure drift."));
+  for(const r of snapshot.resources){const row=el("div","");row.className="record";row.append(el("strong",r.kind+" · "+(r.name||r.id)),el("p","State: "+(r.status||"unavailable")+" · Location: "+(r.location||"unavailable")),el("pre",JSON.stringify({id:r.id,owner:r.owner,relationships:r.relationships,configuration:r.configuration},null,2)));section.append(row)}
+  target.append(section);
+ }
+}
+async function infraRefresh(){
+ const active=token;const [jobs,profiles,modules]=await Promise.all([api("/infra/jobs"),api("/infra/profiles"),api("/infra/modules")]);
+ if(token!==active)return; $("infra-profiles").replaceChildren();if(!profiles.length)$("infra-profiles").append(el("p","No live cloud profiles authorized."));
+ for(const p of profiles){const row=el("div","");row.className="record";row.append(el("strong",p.provider+" / "+p.name));if(["operator","admin"].includes(identity.role)){const b=el("button","Request discovery");b.onclick=()=>{$("infra-action").value="cloud.discover";$("infra-workspace").value="cloud";$("infra-params").value=JSON.stringify({profile:p.name},null,2)};row.append(b)}$("infra-profiles").append(row)}
+ $("infra-modules").replaceChildren();if(!modules.length)$("infra-modules").append(el("p","No local module versions."));
+ for(const m of modules){const row=el("div","");row.className="record";row.append(el("strong",m.name+" @ "+m.version),el("pre",JSON.stringify(m.definition,null,2)));if(["operator","admin"].includes(identity.role)){const b=el("button","Plan pinned module");b.onclick=()=>{$("infra-action").value="terraform.plan";$("infra-params").value=JSON.stringify({name:m.name,version:m.version,inputs:Object.fromEntries(m.definition.variables.map(v=>[v,""]))},null,2);$("infra-params").focus()};row.append(b)}$("infra-modules").append(row)}
+ $("infra-jobs").replaceChildren();
+ if(!jobs.length)$("infra-jobs").append(el("p","No infrastructure jobs."));
+ for(const j of jobs){
+  const row=el("div","");row.className="record";
+  row.append(el("strong",j.action+" · "+j.status),el("pre",JSON.stringify({id:j.id,digest:j.digest,workspace:j.workspace,review:j.review,result:j.result,error:j.error},null,2)));
+  const actions=[];
+  if(j.status==="pending"&&j.requester!==identity.id&&["admin","approver"].includes(identity.role))actions.push("approve");
+  if(j.status==="approved"&&j.requester===identity.id)actions.push("queue");
+  if(["pending","approved","queued","running"].includes(j.status)&&(j.requester===identity.id||identity.role==="admin"))actions.push("cancel");
+  for(const verb of actions){const b=el("button",verb);b.onclick=safe(async()=>{await api("/infra/jobs/"+j.id+"/"+verb,"POST",{digest:j.digest});report("Job transition recorded");await infraRefresh()});row.append(b)}
+  const next={"terraform.plan":"terraform.apply","terraform.backup":"terraform.restore","ansible.check":"ansible.apply"}[j.action];
+  if(j.status==="succeeded"&&next&&["admin","operator"].includes(identity.role)){const b=el("button","Request "+next);b.onclick=()=>{$("infra-action").value=next;$("infra-workspace").value=next==="terraform.restore"?"recovery":j.workspace;$("infra-params").value=JSON.stringify({source_id:j.id},null,2);$("infra-workspace").focus()};row.append(b)}
+  $("infra-jobs").append(row);
+ }
+ await inventoryRefresh();
+}
+$("infra-refresh").onclick=safe(infraRefresh);
+$("infra-search").onsubmit=safe(inventoryRefresh);
+$("infra-submit").onsubmit=safe(async()=>{await api("/infra/jobs","POST",{workspace:$("infra-workspace").value,action:$("infra-action").value,parameters:JSON.parse($("infra-params").value)});report("Infrastructure job submitted");await infraRefresh()});
+$("module-form").onsubmit=safe(async()=>{await api("/infra/modules","POST",{name:$("module-name").value,version:$("module-version").value,variables:$("module-vars").value.split(",").map(x=>x.trim())});report("Module registered");await infraRefresh()});
+$("module-diff").onsubmit=safe(async()=>{const result=await api("/infra/modules/"+encodeURIComponent($("diff-name").value)+"/compare?old="+encodeURIComponent($("diff-old").value)+"&new="+encodeURIComponent($("diff-new").value));$("module-diff-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+
+$("infra-step").onsubmit=safe(async()=>{const password=$("infra-password").value;$("infra-password").value="";await api("/step-up","POST",{password});report("Step-up verified for five minutes")});

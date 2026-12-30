@@ -1,0 +1,395 @@
+{
+  "environment": "disposable local synthetic workload",
+  "jobs": [
+    {
+      "id": "c03c0283af3e4957883c3ac87f48da34",
+      "workspace": "local",
+      "action": "terraform.plan",
+      "status": "succeeded",
+      "digest": "f24001df284c47f92b5b27eba87772a591b81da16abe6c67fd6bc4893cd7d361",
+      "cost_cents": 0,
+      "result": {
+        "changes": [
+          {
+            "actions": [
+              "create"
+            ],
+            "address": "terraform_data.example"
+          }
+        ],
+        "config_digest": "b91370d820f0e3d72e70ad5f9599acf912ddff1d062b9459ac684dbb52c75af6",
+        "has_changes": true,
+        "module_digest": "absent",
+        "plan_digest": "08f87b9c7cef3a9e2e9c6074bf557d2f6f4e53d2ab3a2a4f9b88cf1d8d443673",
+        "resources": {
+          "example": "disposable synthetic value"
+        },
+        "state_digest": "absent",
+        "steps": [
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "version",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "init",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "validate",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 2,
+            "operation": "plan",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 153,
+            "exit_code": 0,
+            "operation": "show",
+            "tool": "terraform"
+          }
+        ],
+        "terraform_version": "1.12.2"
+      }
+    },
+    {
+      "id": "0b3a207a48864a9585dfa17a75e490ed",
+      "workspace": "local",
+      "action": "terraform.apply",
+      "status": "succeeded",
+      "digest": "fd57f111e5d92960c3d4fe97510c0a04eea2259a08ce1f67abece1e904dea00b",
+      "cost_cents": 0,
+      "result": {
+        "resource_addresses": [
+          "terraform_data.example"
+        ],
+        "state_digest": "943c8602e6ff007facdd7d5049752786db0db451cff5c54c5bef97e47b6959bf",
+        "steps": [
+          {
+            "elapsed_ms": 157,
+            "exit_code": 0,
+            "operation": "version",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "apply",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 153,
+            "exit_code": 0,
+            "operation": "show",
+            "tool": "terraform"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4dcf6ac77188423fbd9eccb56f8fa8ef",
+      "workspace": "local",
+      "action": "terraform.plan",
+      "status": "succeeded",
+      "digest": "c7e7a8dc91d32f49998550128e8f457e76e45d6b5a73ecd6159d3d6547f0a6e5",
+      "cost_cents": 0,
+      "result": {
+        "changes": [
+          {
+            "actions": [
+              "update"
+            ],
+            "address": "terraform_data.example"
+          }
+        ],
+        "config_digest": "c244bfc24751d917aca325c54821c17db752b69498d70071198bc2143dffac72",
+        "has_changes": true,
+        "module_digest": "absent",
+        "plan_digest": "2350433fd1298612e4311628ef9cc1a2c4399034a73a7b750db1eb1de7bcdb28",
+        "resources": {
+          "example": "updated synthetic value"
+        },
+        "state_digest": "943c8602e6ff007facdd7d5049752786db0db451cff5c54c5bef97e47b6959bf",
+        "steps": [
+          {
+            "elapsed_ms": 150,
+            "exit_code": 0,
+            "operation": "version",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "init",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "validate",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 154,
+            "exit_code": 2,
+            "operation": "plan",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 153,
+            "exit_code": 0,
+            "operation": "show",
+            "tool": "terraform"
+          }
+        ],
+        "terraform_version": "1.12.2"
+      }
+    },
+    {
+      "id": "ce2e13f6fd1f4616b5a3d7201df277f3",
+      "workspace": "local",
+      "action": "terraform.apply",
+      "status": "succeeded",
+      "digest": "737bf26bafd62519067640a0f455332cdd7b0714cd3b5fd1feabbb0ff52a6e85",
+      "cost_cents": 0,
+      "result": {
+        "resource_addresses": [
+          "terraform_data.example"
+        ],
+        "state_digest": "fe921426206d2b2479e507de8d11de74bf964b508f53b816eb541eee8218f3bb",
+        "steps": [
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "version",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 171,
+            "exit_code": 0,
+            "operation": "apply",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 160,
+            "exit_code": 0,
+            "operation": "show",
+            "tool": "terraform"
+          }
+        ]
+      }
+    },
+    {
+      "id": "d5a3e11efa164170aee7344a1b1bbf84",
+      "workspace": "local",
+      "action": "terraform.backup",
+      "status": "succeeded",
+      "digest": "9d205625d75a5ef908e6068549b77d5bf4b9290ad86162b602f033cf0bdab22c",
+      "cost_cents": 0,
+      "result": {
+        "backup_digest": "5dd28a373e0d1b9fea434a2afcec7539d49042f7f4704c74cf6e3efdb1c84c4f",
+        "config": {
+          "resource": {
+            "terraform_data": {
+              "example": {
+                "input": "updated synthetic value"
+              }
+            }
+          },
+          "terraform": {
+            "backend": {
+              "local": {}
+            },
+            "required_version": ">= 1.4.0"
+          }
+        },
+        "lineage": "1e4f7e59-b16f-c00d-c9a9-cbc18257518c",
+        "module_config": null,
+        "serial": 3,
+        "state_digest": "fe921426206d2b2479e507de8d11de74bf964b508f53b816eb541eee8218f3bb",
+        "steps": [
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "state",
+            "tool": "terraform"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5ffeca28c26e45949112cfbe9d517cbf",
+      "workspace": "restored",
+      "action": "terraform.restore",
+      "status": "succeeded",
+      "digest": "7cdbb28c4bc92ed14a83034d48c8e58844557585035994557b71f99fc2168bd2",
+      "cost_cents": 0,
+      "result": {
+        "lineage": "1e4f7e59-b16f-c00d-c9a9-cbc18257518c",
+        "serial": 3,
+        "state_digest": "3f6ff3dfd36b10dfcb534818cd260172752a76d0ffa80c117295ddf79b66f785",
+        "steps": [
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "init",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "validate",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 151,
+            "exit_code": 0,
+            "operation": "state",
+            "tool": "terraform"
+          },
+          {
+            "elapsed_ms": 150,
+            "exit_code": 0,
+            "operation": "state",
+            "tool": "terraform"
+          }
+        ]
+      }
+    },
+    {
+      "id": "9f58ce92801743e4b1c15f8f145d0c9f",
+      "workspace": "config",
+      "action": "ansible.check",
+      "status": "succeeded",
+      "digest": "320e793c66b623209fc58982786bd03a3c6a7c03a1ac1e106f86da85dd8ff42d",
+      "cost_cents": 0,
+      "result": {
+        "before_digest": "absent",
+        "changes": 1,
+        "desired_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "play_digest": "0bf6424d951080a80dbffa2b40af59e1518133a79a0971b8e7f66c108138ff73",
+        "steps": [
+          {
+            "elapsed_ms": 755,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          },
+          {
+            "elapsed_ms": 1374,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c6af477783e3431aa6576b75ec041e88",
+      "workspace": "config",
+      "action": "ansible.apply",
+      "status": "succeeded",
+      "digest": "bafac3d918b9116db7d0f356347e20641c04a90293fa60f8891ab23911fc57c5",
+      "cost_cents": 0,
+      "result": {
+        "after_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "before_digest": "absent",
+        "steps": [
+          {
+            "elapsed_ms": 1828,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          }
+        ],
+        "verified": true
+      }
+    },
+    {
+      "id": "aa7355cbcad94975addd92490f392766",
+      "workspace": "config",
+      "action": "ansible.check",
+      "status": "succeeded",
+      "digest": "cc13d553e74d7701453f99df3533bb860e7b201c66a455279eeed4a66b5c59f2",
+      "cost_cents": 0,
+      "result": {
+        "before_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "changes": 0,
+        "desired_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "play_digest": "0bf6424d951080a80dbffa2b40af59e1518133a79a0971b8e7f66c108138ff73",
+        "steps": [
+          {
+            "elapsed_ms": 758,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          },
+          {
+            "elapsed_ms": 1676,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          }
+        ]
+      }
+    },
+    {
+      "id": "4134af9a75c84517b9bd193dc829eb24",
+      "workspace": "config",
+      "action": "ansible.check",
+      "status": "succeeded",
+      "digest": "6c59770aab21286d15a9a87b476065032f14b7e0e6a38c615bf00bc36d31f84f",
+      "cost_cents": 0,
+      "result": {
+        "before_digest": "c24a8f0e7da2063f30edb40b5943d586657311348a510bc6cca2e6eaf38fc60e",
+        "changes": 1,
+        "desired_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "play_digest": "0bf6424d951080a80dbffa2b40af59e1518133a79a0971b8e7f66c108138ff73",
+        "steps": [
+          {
+            "elapsed_ms": 607,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          },
+          {
+            "elapsed_ms": 1363,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7605692d042b4bf49eee84bfd5185455",
+      "workspace": "config",
+      "action": "ansible.apply",
+      "status": "succeeded",
+      "digest": "a24dee9c2ef11ce5bac45efedb96a5ed97ba56bcecb3340cd351c2295af02df6",
+      "cost_cents": 0,
+      "result": {
+        "after_digest": "fbcca18f375f55daa09da383b9613bc2a4fce7e73632bfe54075417fcfed9117",
+        "before_digest": "c24a8f0e7da2063f30edb40b5943d586657311348a510bc6cca2e6eaf38fc60e",
+        "steps": [
+          {
+            "elapsed_ms": 1965,
+            "exit_code": 0,
+            "operation": "-i",
+            "tool": "ansible-playbook"
+          }
+        ],
+        "verified": true
+      }
+    }
+  ],
+  "audit_valid": true
+}

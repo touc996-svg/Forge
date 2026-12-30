@@ -140,7 +140,8 @@ jobs:
         run: |
           pip-audit \
             -r requirements.txt \
-            -r requirements-dev.txt
+            -r requirements-dev.txt \
+            -r requirements-infra.txt
 
       - name: Gitleaks secret scanning
         uses: gitleaks/gitleaks-action@v3

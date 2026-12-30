@@ -1,0 +1,3 @@
+# Install on the trusted execution worker, not the API container.
+ansible-core==2.20.12
+cryptography==50.0.0

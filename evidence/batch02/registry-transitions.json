@@ -1,0 +1,524 @@
+{
+  "base": "verified foundation import",
+  "changed_capabilities": [
+    {
+      "id": "FORGE-0001",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0002",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0003",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0004",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0005",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0006",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0007",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0008",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0009",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0010",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0011",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0012",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0013",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0014",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0015",
+      "transitions": [
+        "specified",
+        "blocked_external"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0016",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0017",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0018",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0019",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0020",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0021",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0023",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0024",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0025",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0026",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0027",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0028",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0029",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0030",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0031",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0032",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0033",
+      "transitions": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0034",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0035",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0036",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0037",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0038",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0039",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0040",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0041",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0042",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0043",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0044",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    },
+    {
+      "id": "FORGE-0045",
+      "transitions": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch02/sqlite-retested.xml",
+        "evidence/batch02/postgres-retested.xml",
+        "evidence/batch02/local-execution-expanded.json"
+      ]
+    }
+  ]
+}

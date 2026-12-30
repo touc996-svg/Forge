@@ -138,3 +138,10 @@ The new root workspace provides governed local operations after explicit setup.
 The 250-capability registry is an acceptance ledger, not a completion claim.
 Production publishing is deliberately blocked until mandatory release evidence
 can be verified; see the linked report.
+
+## Enterprise Batch 02
+
+See [Infrastructure execution](docs/ENTERPRISE-BATCH02.md) for real local
+Terraform and Ansible workflows, PostgreSQL validation, scoped read-only cloud
+discovery setup, durable job controls, and the updated evidence registry.
+No live cloud acceptance or production release is claimed.

@@ -118,3 +118,7 @@ class BoundedEnterprise:
 
 
 app.add_middleware(BoundedEnterprise)
+
+from .infra_api import router as infra_router
+
+app.include_router(infra_router)

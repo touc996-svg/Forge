@@ -1,0 +1,80 @@
+"""Authenticated infrastructure API; worker is a separate explicit process."""
+
+import os
+
+from fastapi import APIRouter, HTTPException, Query
+from pydantic import Field
+
+from .enterprise import Service, Strict, Token, Transition
+from .infra_jobs import Jobs
+
+router = APIRouter(prefix="/api/v1/enterprise/infra")
+
+
+def jobs(service):
+    root = os.getenv("FORGE_INFRA_ROOT")
+    if not root:
+        raise HTTPException(503, "Infrastructure worker root is not configured")
+    return Jobs(service, root)
+
+
+class JobRequest(Strict):
+    workspace: str = Field(max_length=63)
+    action: str = Field(max_length=64)
+    parameters: dict
+
+
+@router.get("/jobs")
+def list_jobs(token: Token, service: Service):
+    return jobs(service).list(token)
+
+
+@router.post("/jobs", status_code=201)
+def submit(body: JobRequest, token: Token, service: Service):
+    return jobs(service).create(token, body.workspace, body.action, body.parameters)
+
+
+@router.post("/jobs/{jid}/{verb}")
+def transition(jid: str, verb: str, body: Transition, token: Token, service: Service):
+    return jobs(service).transition(token, jid, verb, body.digest)
+
+
+@router.get("/profiles")
+def profiles(token: Token, service: Service):
+    return jobs(service).available_profiles(token)
+
+
+@router.get("/inventory")
+def inventory(
+    token: Token, service: Service, q: str = Query(default="", max_length=128)
+):
+    return jobs(service).inventory(token, q)
+
+
+class ModuleRequest(Strict):
+    name: str = Field(max_length=63)
+    version: str = Field(max_length=32)
+    variables: list[str] = Field(max_length=20)
+
+
+@router.get("/modules")
+def modules(token: Token, service: Service):
+    from .infra_modules import list_modules
+
+    return list_modules(service, token)
+
+
+@router.post("/modules", status_code=201)
+def add_module(body: ModuleRequest, token: Token, service: Service):
+    from .infra_modules import register
+
+    return register(
+        service, token, body.name, body.version, {"variables": body.variables}
+    )
+
+
+@router.get("/modules/{name}/compare")
+def compare_module(name: str, old: str, new: str, token: Token, service: Service):
+    from .infra_modules import diff
+
+    return diff(service, token, name, old, new)
