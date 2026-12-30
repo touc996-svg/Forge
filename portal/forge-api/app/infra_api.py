@@ -78,3 +78,24 @@ def compare_module(name: str, old: str, new: str, token: Token, service: Service
     from .infra_modules import diff
 
     return diff(service, token, name, old, new)
+
+
+@router.get("/backup-report/{workspace}")
+def backup_report(workspace: str, token: Token, service: Service):
+    from . import backup_policy
+
+    instance = jobs(service)
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        return backup_policy.report(instance, tx, actor, workspace)
+
+
+@router.get("/remediation/{source_id}")
+def remediation_preview(source_id: str, token: Token, service: Service):
+    from . import remediation
+
+    instance = jobs(service)
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        source = instance.scoped(tx, actor, source_id)
+        return remediation.review(instance, tx, source)

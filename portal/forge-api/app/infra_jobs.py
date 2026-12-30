@@ -9,13 +9,21 @@ import re
 import uuid
 from pathlib import Path
 
-from . import cloud_read, infra_local, infra_modules, terraform_policy
+from . import (
+    backup_policy,
+    cloud_read,
+    infra_local,
+    infra_modules,
+    remediation,
+    terraform_policy,
+)
 from .governance import canon, exact, fail, identifier, now, scope, sha
 from .infra_runner import Cancelled, InfraError, Runner
 
 READ = {"terraform.plan", "terraform.backup", "ansible.check", "cloud.discover"}
 MUTATIONS = {
     "terraform.apply": "terraform.plan",
+    "terraform.remediate": "terraform.plan",
     "terraform.restore": "terraform.backup",
     "ansible.apply": "ansible.check",
 }
@@ -177,15 +185,24 @@ class Jobs:
                     fail(409, "Source job type or workspace mismatch")
                 if action == "terraform.restore" and source["workspace"] == workspace:
                     fail(409, "Recovery requires a different workspace")
-                if action == "terraform.apply":
+                if action in {"terraform.apply", "terraform.remediate"}:
                     terraform_policy.require_current(
                         tx, actor, self.g.key, workspace, data
                     )
+                if (
+                    action == "terraform.restore"
+                    and not backup_policy.eligible(self, tx, source, data)["eligible"]
+                ):
+                    fail(409, "Backup is expired, missing or failed authentication")
+                if action == "terraform.remediate":
+                    reviewed_remediation = remediation.review(self, tx, source)
                 # Bind concrete reviewed result, including saved plan/state checksums.
                 parameters = {
                     "source_id": source_id,
                     "source_result_digest": sha(canon(data)),
                 }
+                if action == "terraform.remediate":
+                    parameters["remediation"] = reviewed_remediation
             row = {
                 "id": uuid.uuid4().hex,
                 "tenant": actor["tenant"],
@@ -247,7 +264,7 @@ class Jobs:
                 or approver["role"] not in {"admin", "approver"}
             ):
                 fail(403, "Approver no longer authorized")
-        if row["action"] == "terraform.apply":
+        if row["action"] in {"terraform.apply", "terraform.remediate"}:
             source = self.scoped(tx, row, row["source_id"])
             result = self.result(source)
             if (
@@ -258,6 +275,25 @@ class Jobs:
             terraform_policy.require_current(
                 tx, row, self.g.key, row["workspace"], result
             )
+            if row["action"] == "terraform.remediate":
+                reviewed = remediation.review(self, tx, source)
+                if reviewed != json.loads(row["parameters"])["remediation"]:
+                    fail(409, "Remediation review changed")
+                if reviewed["risk"] == "high" and approver["role"] != "admin":
+                    fail(
+                        403,
+                        "Destructive remediation requires independent admin approval",
+                    )
+        if row["action"] == "terraform.restore":
+            source = self.scoped(tx, row, row["source_id"])
+            result = self.result(source)
+            if (
+                sha(canon(result))
+                != json.loads(row["parameters"])["source_result_digest"]
+            ):
+                fail(409, "Reviewed source result changed")
+            if not backup_policy.eligible(self, tx, source, result)["eligible"]:
+                fail(409, "Backup is expired, missing or failed authentication")
         return req
 
     def transition(self, token, jid, verb, review_digest):
@@ -279,6 +315,16 @@ class Jobs:
                     or row["expires"] <= now()
                 ):
                     fail(409, "Independent approval of pending job required")
+                if row["action"] == "terraform.remediate":
+                    source = self.scoped(tx, row, row["source_id"])
+                    reviewed = remediation.review(self, tx, source)
+                    if reviewed != json.loads(row["parameters"])["remediation"]:
+                        fail(409, "Remediation review changed")
+                    if reviewed["risk"] == "high" and actor["role"] != "admin":
+                        fail(
+                            403,
+                            "Destructive remediation requires independent admin approval",
+                        )
                 row.update(
                     approver=actor["id"],
                     approval_expires=min(row["expires"], now() + 300),
@@ -492,8 +538,11 @@ class Jobs:
                     raise InfraError("Cloud authorization scope changed")
                 result = cloud_read.inventory(runner, p)
                 result["profile_digest"] = params["profile_digest"]
-            elif action == "terraform.apply":
+            elif action in {"terraform.apply", "terraform.remediate"}:
                 result = infra_local.tf_apply(runner, self.source(row))
+                if action == "terraform.remediate":
+                    result["verification"] = infra_local.verify_convergence(runner)
+                    result["remediation"] = params["remediation"]
             elif action == "ansible.apply":
                 result = infra_local.ansible_apply(runner, self.source(row))
             elif action == "terraform.restore":

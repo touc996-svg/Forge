@@ -3246,18 +3246,25 @@
               "name": "Track findings and verified remediation history.",
               "feature": 23,
               "domain": 6,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "Trivy",
-                "pip-audit"
+              "implementation_files": [
+                "portal/forge-api/app/finding_history.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/finding/{name}/history",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Authorized TLS endpoint"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_actual_tls_finding_recovery_history"
+              ],
               "acceptance_criteria": "Track findings and verified remediation history. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Verification limited to TLS availability findings with source-linked before/after probes; no generic CVE closure or security certification."
             },
             {
               "id": "FORGE-0115",
@@ -4904,17 +4911,26 @@
               "name": "Configure authorized backup schedules.",
               "feature": 36,
               "domain": 9,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "PostgreSQL or volume backup tools"
+              "implementation_files": [
+                "portal/forge-api/app/backup_policy.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/records/backup-policy; /infra/backup-report/{workspace}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_backup_schedule_requires_approval"
+              ],
               "acceptance_criteria": "Configure authorized backup schedules. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local Terraform encrypted artifacts only; no automatic deletion, cloud backup or PostgreSQL PITR. Schedule is an approved interval and due assessment, not an unattended scheduler."
             },
             {
               "id": "FORGE-0177",
@@ -4990,17 +5006,26 @@
               "name": "Track backup retention and restore eligibility.",
               "feature": 36,
               "domain": 9,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "PostgreSQL or volume backup tools"
+              "implementation_files": [
+                "portal/forge-api/app/backup_policy.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/backup-report/{workspace}; terraform.restore",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_backup_eligibility_tamper_and_retention"
+              ],
               "acceptance_criteria": "Track backup retention and restore eligibility. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Local Terraform encrypted artifacts only; no automatic deletion, cloud backup or PostgreSQL PITR. Schedule is an approved interval and due assessment, not an unattended scheduler. Real encrypted backup, checksum authentication, age eligibility, corruption denial and restore."
             }
           ]
         },
@@ -5734,85 +5759,141 @@
               "name": "Generate bounded remediation plans.",
               "feature": 43,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "approved action adapters"
+              "implementation_files": [
+                "portal/forge-api/app/remediation.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/remediation/{source_id}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_remediation_risk_gate_and_convergence"
+              ],
               "acceptance_criteria": "Generate bounded remediation plans. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/remediation.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated local terraform_data only. No arbitrary shell, provider mutation or automatic recovery. Remediation risk gate applies to explicit terraform.remediate; ordinary apply retains its original approval requirements."
             },
             {
               "id": "FORGE-0212",
               "name": "Validate proposed actions against an allowlist.",
               "feature": 43,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "approved action adapters"
+              "implementation_files": [
+                "portal/forge-api/app/remediation.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/jobs: terraform.remediate",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_remediation_allowlist_and_stale_policy",
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_remediation_risk_gate_and_convergence"
+              ],
               "acceptance_criteria": "Validate proposed actions against an allowlist. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/remediation.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated local terraform_data only. No arbitrary shell, provider mutation or automatic recovery. Remediation risk gate applies to explicit terraform.remediate; ordinary apply retains its original approval requirements."
             },
             {
               "id": "FORGE-0213",
               "name": "Require risk-based human approval.",
               "feature": 43,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "approved action adapters"
+              "implementation_files": [
+                "portal/forge-api/app/remediation.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/jobs/{jid}/approve",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_remediation_risk_gate_and_convergence"
+              ],
               "acceptance_criteria": "Require risk-based human approval. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/remediation.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated local terraform_data only. No arbitrary shell, provider mutation or automatic recovery. Remediation risk gate applies to explicit terraform.remediate; ordinary apply retains its original approval requirements. Independent administrator required for destructive remediation; ordinary apply remains unchanged."
             },
             {
               "id": "FORGE-0214",
               "name": "Execute approved, parameter-validated actions.",
               "feature": 43,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "approved action adapters"
+              "implementation_files": [
+                "portal/forge-api/app/remediation.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/jobs: terraform.remediate",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_remediation_risk_gate_and_convergence"
+              ],
               "acceptance_criteria": "Execute approved, parameter-validated actions. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/remediation.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Generated local terraform_data only. No arbitrary shell, provider mutation or automatic recovery. Remediation risk gate applies to explicit terraform.remediate; ordinary apply retains its original approval requirements."
             },
             {
               "id": "FORGE-0215",
               "name": "Verify outcomes and trigger authorized recovery when necessary.",
               "feature": 43,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "approved action adapters"
+              "implementation_files": [
+                "portal/forge-api/app/remediation.py",
+                "portal/forge-api/app/infra_jobs.py",
+                "portal/forge-api/app/infra_local.py",
+                "portal/forge-api/app/infra_api.py",
+                "portal/forge-api/app/operations.py"
               ],
-              "tests": [],
+              "entry_point": "/infra/jobs: terraform.remediate",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Local Terraform binary"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_remediation_risk_gate_and_convergence"
+              ],
               "acceptance_criteria": "Verify outcomes and trigger authorized recovery when necessary. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/remediation.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Generated local terraform_data only. No arbitrary shell, provider mutation or automatic recovery. Remediation risk gate applies to explicit terraform.remediate; ordinary apply retains its original approval requirements. Actual post-apply replan verifies convergence; nonconvergence requires operator recovery review, no automatic rollback."
             }
           ]
         },
@@ -5949,34 +6030,52 @@
               "name": "Detect anomalies in real telemetry.",
               "feature": 45,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "observed telemetry"
+              "implementation_files": [
+                "portal/forge-api/app/predictive.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/network_security.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/predictive/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Authorized TLS endpoint"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_predictive_tls_observations_and_walk_forward"
+              ],
               "acceptance_criteria": "Detect anomalies in real telemetry. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/tls-prediction.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual scoped HTTPS/TLS latency only. Past-only rolling median and empirical error; not CPU/load/capacity or calibrated confidence; no auto-action."
             },
             {
               "id": "FORGE-0222",
               "name": "Forecast supported infrastructure workload metrics.",
               "feature": 45,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "observed telemetry"
+              "implementation_files": [
+                "portal/forge-api/app/predictive.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/network_security.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/predictive/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Authorized TLS endpoint"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_predictive_tls_observations_and_walk_forward"
+              ],
               "acceptance_criteria": "Forecast supported infrastructure workload metrics. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/tls-prediction.json"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual scoped HTTPS/TLS latency only. Past-only rolling median and empirical error; not CPU/load/capacity or calibrated confidence; no auto-action. Next successful probe latency only, not infrastructure workload."
             },
             {
               "id": "FORGE-0223",
@@ -6000,34 +6099,52 @@
               "name": "Evaluate prediction accuracy against observed outcomes.",
               "feature": 45,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "observed telemetry"
+              "implementation_files": [
+                "portal/forge-api/app/predictive.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/network_security.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/predictive/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Authorized TLS endpoint"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_predictive_tls_observations_and_walk_forward"
+              ],
               "acceptance_criteria": "Evaluate prediction accuracy against observed outcomes. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/tls-prediction.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual scoped HTTPS/TLS latency only. Past-only rolling median and empirical error; not CPU/load/capacity or calibrated confidence; no auto-action. Walk-forward evaluation on actual observations."
             },
             {
               "id": "FORGE-0225",
               "name": "Generate recommendations with documented limitations and confidence.",
               "feature": 45,
               "domain": 11,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
-              "external_dependencies": [
-                "observed telemetry"
+              "implementation_files": [
+                "portal/forge-api/app/predictive.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/network_security.py"
               ],
-              "tests": [],
+              "entry_point": "/operations/predictive/{profile}",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
+              "external_dependencies": [
+                "Authorized TLS endpoint"
+              ],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_real_predictive_tls_observations_and_walk_forward"
+              ],
               "acceptance_criteria": "Generate recommendations with documented limitations and confidence. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml",
+                "evidence/batch05/tls-prediction.json"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual scoped HTTPS/TLS latency only. Past-only rolling median and empirical error; not CPU/load/capacity or calibrated confidence; no auto-action. Rule recommendations and insufficient-sample disclosure; error quantile only with sufficient evaluation history."
             }
           ]
         }
@@ -6591,15 +6708,23 @@
               "name": "Map technical controls to documented security requirements.",
               "feature": 50,
               "domain": 13,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/compliance_mapping.py",
+                "portal/forge-api/app/operations_api.py",
+                "portal/forge-api/app/operations.py"
+              ],
+              "entry_point": "/operations/control-mappings",
+              "authorization": "Authenticated tenant/project scope; independent approval of mutation; zero-cost local actions only.",
               "external_dependencies": [],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_batch05_operations.py::test_control_mapping_scoped_immutable_reference"
+              ],
               "acceptance_criteria": "Map technical controls to documented security requirements. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/batch05/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Operator-selected requirement IDs mapped to authenticated signed scoped records; not an independent control assessment or compliance certificate."
             },
             {
               "id": "FORGE-0248",

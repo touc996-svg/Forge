@@ -1,0 +1,103 @@
+{
+  "profile": "demo",
+  "successful_samples": 9,
+  "failed_samples": 1,
+  "recent_failures": [
+    {
+      "id": "probe-232f858d403d465b8318c8de4fc68365",
+      "observed_at": 1798619826.6107707
+    }
+  ],
+  "status": "forecast_available",
+  "prediction": {
+    "next_successful_probe_latency_ms": 2.0835,
+    "empirical_90pct_absolute_error_ms": null,
+    "training_ids": [
+      "probe-4fddcc39399748b093d3a2f09734b05a",
+      "probe-4a6624e77d3c4c298ef28e7180c607b9",
+      "probe-fa8fbd6f763f4c84b1b395b449d99d12",
+      "probe-bb5ffa759a7b4048b2951ef0ac778cd6",
+      "probe-7e9b4cc0dd8547f9aec04fcd560b367c",
+      "probe-2b5f92c2053c4789aeabd9515ca9aa67",
+      "probe-381c34c8437c4ebda1b6e7c5448267b6",
+      "probe-307e03171ec74f92be5d55aa22651e5e"
+    ]
+  },
+  "walk_forward": [
+    {
+      "observation": "probe-7e9b4cc0dd8547f9aec04fcd560b367c",
+      "observed_at": 1798619825.9890957,
+      "prediction_ms": 2.088,
+      "actual_ms": 2.735,
+      "absolute_error_ms": 0.6469999999999998,
+      "training_ids": [
+        "probe-1f1d024bb24147f59ac688028f02795d",
+        "probe-4fddcc39399748b093d3a2f09734b05a",
+        "probe-4a6624e77d3c4c298ef28e7180c607b9",
+        "probe-fa8fbd6f763f4c84b1b395b449d99d12",
+        "probe-bb5ffa759a7b4048b2951ef0ac778cd6"
+      ]
+    },
+    {
+      "observation": "probe-2b5f92c2053c4789aeabd9515ca9aa67",
+      "observed_at": 1798619825.994323,
+      "prediction_ms": 2.1195,
+      "actual_ms": 1.948,
+      "absolute_error_ms": 0.17149999999999999,
+      "training_ids": [
+        "probe-1f1d024bb24147f59ac688028f02795d",
+        "probe-4fddcc39399748b093d3a2f09734b05a",
+        "probe-4a6624e77d3c4c298ef28e7180c607b9",
+        "probe-fa8fbd6f763f4c84b1b395b449d99d12",
+        "probe-bb5ffa759a7b4048b2951ef0ac778cd6",
+        "probe-7e9b4cc0dd8547f9aec04fcd560b367c"
+      ]
+    },
+    {
+      "observation": "probe-381c34c8437c4ebda1b6e7c5448267b6",
+      "observed_at": 1798619825.9989765,
+      "prediction_ms": 2.088,
+      "actual_ms": 2.079,
+      "absolute_error_ms": 0.008999999999999897,
+      "training_ids": [
+        "probe-1f1d024bb24147f59ac688028f02795d",
+        "probe-4fddcc39399748b093d3a2f09734b05a",
+        "probe-4a6624e77d3c4c298ef28e7180c607b9",
+        "probe-fa8fbd6f763f4c84b1b395b449d99d12",
+        "probe-bb5ffa759a7b4048b2951ef0ac778cd6",
+        "probe-7e9b4cc0dd8547f9aec04fcd560b367c",
+        "probe-2b5f92c2053c4789aeabd9515ca9aa67"
+      ]
+    },
+    {
+      "observation": "probe-307e03171ec74f92be5d55aa22651e5e",
+      "observed_at": 1798619826.3040168,
+      "prediction_ms": 2.0835,
+      "actual_ms": 302.36,
+      "absolute_error_ms": 300.2765,
+      "training_ids": [
+        "probe-1f1d024bb24147f59ac688028f02795d",
+        "probe-4fddcc39399748b093d3a2f09734b05a",
+        "probe-4a6624e77d3c4c298ef28e7180c607b9",
+        "probe-fa8fbd6f763f4c84b1b395b449d99d12",
+        "probe-bb5ffa759a7b4048b2951ef0ac778cd6",
+        "probe-7e9b4cc0dd8547f9aec04fcd560b367c",
+        "probe-2b5f92c2053c4789aeabd9515ca9aa67",
+        "probe-381c34c8437c4ebda1b6e7c5448267b6"
+      ]
+    }
+  ],
+  "mae_ms": 75.276,
+  "anomalies": [
+    {
+      "observation": "probe-307e03171ec74f92be5d55aa22651e5e",
+      "excess_ms": 300.2765,
+      "threshold_ms": 20.0
+    }
+  ],
+  "recommendations": [
+    "Inspect endpoint latency and correlated service telemetry before changing capacity.",
+    "Investigate actual failed TLS probes; do not substitute successful latency forecasts for availability."
+  ],
+  "scope": "Actual signed TLS probe latency only; not CPU, load, capacity or future availability. Successful samples only in forecasts; no automatic mutation. Empirical errors are not calibrated confidence."
+}

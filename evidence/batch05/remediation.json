@@ -1,0 +1,64 @@
+{
+  "remediation": {
+    "operations": [
+      {
+        "actions": [
+          "delete"
+        ],
+        "address": "terraform_data.demo"
+      }
+    ],
+    "plan_digest": "db37bad9ff7144c4062554084ba8889734d412aa325d6c8dabbb9f67147b81b5",
+    "policy": {
+      "allowed": true,
+      "counts": {
+        "changes": 1,
+        "deletes": 1,
+        "updates": 0
+      },
+      "plan_digest": "db37bad9ff7144c4062554084ba8889734d412aa325d6c8dabbb9f67147b81b5",
+      "policy_digest": "38b290c0d7befc4a88dd0abe6b7b4c6c46460a624e444c714838d97bd0e97967",
+      "policy_version": 0,
+      "violations": []
+    },
+    "required_approver_role": "admin",
+    "risk": "high",
+    "scope": "Local generated Terraform only; independent approval and budget required, no provider mutation or automatic recovery.",
+    "source_id": "cecdc74544804a8c8a7baa7640e5c324",
+    "workspace": "demo"
+  },
+  "resource_addresses": [],
+  "state_digest": "1ed59a8ae32c702bcef7a83be8f4987b1ff1829f17f019e8b8ebc06c6d7538cc",
+  "steps": [
+    {
+      "elapsed_ms": 151,
+      "exit_code": 0,
+      "operation": "version",
+      "tool": "terraform"
+    },
+    {
+      "elapsed_ms": 151,
+      "exit_code": 0,
+      "operation": "apply",
+      "tool": "terraform"
+    },
+    {
+      "elapsed_ms": 151,
+      "exit_code": 0,
+      "operation": "show",
+      "tool": "terraform"
+    },
+    {
+      "elapsed_ms": 151,
+      "exit_code": 0,
+      "operation": "plan",
+      "tool": "terraform"
+    }
+  ],
+  "verification": {
+    "converged": true,
+    "exit_code": 0,
+    "scope": "Actual post-apply local Terraform plan; no automatic recovery.",
+    "status": "configuration_matches"
+  }
+}

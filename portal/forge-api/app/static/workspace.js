@@ -18,7 +18,7 @@ async function api(path,method="GET",body){
   return data;
 }
 function safe(fn){return async event=>{event?.preventDefault();try{await fn()}catch(e){report(e.message);if(!identity)alert(e.message)}}}
-function reset(){$("engineering-result").replaceChildren();$("final-panel").hidden=true;$("final-records").replaceChildren();$("final-cost").replaceChildren();$("devops-result").replaceChildren();$("devops-profile").replaceChildren();$("tls-result").replaceChildren();$("tls-profile").replaceChildren();$("kube-profile").replaceChildren();$("kube-result").replaceChildren();$("dora-result").replaceChildren();$("compliance-result").replaceChildren();$("final-data").value="";$("final-name").value="";$("final-version").value="0";$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
+function reset(){for(const id of ["backup-result","predictive-result","mapping-result"])$(id).replaceChildren();$("engineering-result").replaceChildren();$("final-panel").hidden=true;$("final-records").replaceChildren();$("final-cost").replaceChildren();$("devops-result").replaceChildren();$("devops-profile").replaceChildren();$("tls-result").replaceChildren();$("tls-profile").replaceChildren();$("kube-profile").replaceChildren();$("kube-result").replaceChildren();$("dora-result").replaceChildren();$("compliance-result").replaceChildren();$("final-data").value="";$("final-name").value="";$("final-version").value="0";$("infra-panel").hidden=true;for(const id of ["infra-profiles","infra-jobs","infra-inventory","infra-modules","module-diff-result"])$(id).replaceChildren();$("infra-params").value="";$("infra-password").value="";token="";identity=null;registry=null;$("identity").textContent="Signed out";$("workspace").hidden=true;$("signin").hidden=false;$("nav").replaceChildren();$("plans").replaceChildren();$("catalog").replaceChildren();$("audit").replaceChildren();$("feature").replaceChildren();$("token").value="";$("password").value=""}
 function overview(){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent="Operations overview";$("operations").hidden=false;$("feature").hidden=true;}
 function feature(f){$("final-panel").hidden=true;$("infra-panel").hidden=true;$("heading").textContent=f.name;$("operations").hidden=true;$("feature").hidden=false;$("feature").replaceChildren();for(const c of f.capabilities){const a=el("article","");a.append(el("strong",c.id+" · "+c.name),el("p",c.status.replaceAll("_"," ")),el("small",c.known_limitations));$("feature").append(a)}}
 function menu(){const nav=$("nav");nav.replaceChildren();const b=el("button","Operations overview");b.onclick=overview;nav.append(b);const infra=el("button","Infrastructure execution");infra.onclick=safe(async()=>{ $("final-panel").hidden=true;$("heading").textContent="Infrastructure execution";$("operations").hidden=true;$("feature").hidden=true;$("infra-panel").hidden=false;$("infra-submit").hidden=!["operator","admin"].includes(identity.role);$("module-form").hidden=identity.role!=="admin";if(!$("infra-params").value)$("infra-action").onchange();await infraRefresh()});nav.append(infra);const final=el("button","Governed records");final.onclick=safe(async()=>{$("heading").textContent="Governed records";$("operations").hidden=true;$("infra-panel").hidden=true;$("feature").hidden=true;$("final-panel").hidden=false;$("final-submit").hidden=!["operator","admin"].includes(identity.role);if(!$("final-data").value)$("final-kind").onchange();await finalRefresh()});nav.append(final);for(const domain of registry.domains){const details=el("details","");details.append(el("summary",domain.name));for(const f of domain.features){const btn=el("button",f.name);btn.onclick=()=>feature(f);details.append(btn)}nav.append(details)}}
@@ -50,6 +50,7 @@ const infraSamples={
  "ansible.check":{content:"synthetic managed configuration"},
  "cloud.discover":{profile:"approved-profile"},
  "terraform.apply":{source_id:""},
+ "terraform.remediate":{source_id:""},
  "terraform.restore":{source_id:""},
  "ansible.apply":{source_id:""}
 };
@@ -84,6 +85,7 @@ async function infraRefresh(){
   for(const verb of actions){const b=el("button",verb);b.onclick=safe(async()=>{await api("/infra/jobs/"+j.id+"/"+verb,"POST",{digest:j.digest});report("Job transition recorded");await infraRefresh()});row.append(b)}
   const next={"terraform.plan":"terraform.apply","terraform.backup":"terraform.restore","ansible.check":"ansible.apply"}[j.action];
   if(j.status==="succeeded"&&next&&j.result?.policy_decision?.allowed!==false&&["admin","operator"].includes(identity.role)){const b=el("button","Request "+next);b.onclick=()=>{$("infra-action").value=next;$("infra-workspace").value=next==="terraform.restore"?"recovery":j.workspace;$("infra-params").value=JSON.stringify({source_id:j.id},null,2);$("infra-workspace").focus()};row.append(b)}
+  if(j.action==="terraform.plan"&&j.status==="succeeded"&&j.result?.has_changes&&j.result?.policy_decision?.allowed&&["admin","operator"].includes(identity.role)){const b=el("button","Review governed remediation");b.onclick=safe(async()=>{const active=token;const result=await api("/infra/remediation/"+j.id);if(active!==token)return;row.append(el("pre",JSON.stringify(result,null,2)));$("infra-action").value="terraform.remediate";$("infra-workspace").value=j.workspace;$("infra-params").value=JSON.stringify({source_id:j.id},null,2)});row.append(b)}
   $("infra-jobs").append(row);
  }
  await inventoryRefresh();
@@ -105,6 +107,8 @@ const finalSamples={
  environment:{service:"demo-service",environment:"development",image_digest:"",replicas:1},
  runbook:{steps:[{action:"network.check",parameters:{cidrs:["10.0.0.0/24","10.0.1.0/24"]}}]},
  "terraform-policy":{max_changes:20,max_deletes:0,allow_update:true},
+ "backup-policy":{interval_hours:24,retention_hours:168},
+ "control-mapping":{framework:"internal",requirement:"backup-01",references:[{kind:"backup-policy",name:"demo",version:1,digest:""}]},
  template:{template:"python-api",revision:1},
  deployment:{service:"demo-service",environment:"staging",deployed:0,committed:null,status:"success",recovered:null,rework:null,source_digest:""}
 };
@@ -123,7 +127,7 @@ async function finalRefresh(){
  if(token!==active)return;
  $("final-records").replaceChildren();
  $("devops-profile").replaceChildren();for(const profile of profiles){const option=el("option",profile.provider+" / "+profile.name);option.value=profile.name;$("devops-profile").append(option)}$("devops-read").hidden=!["operator","admin"].includes(identity.role)||!profiles.length;if(!profiles.length)$("devops-result").replaceChildren(el("p","No approved provider profiles configured."));
- $("tls-profile").replaceChildren();for(const profile of tls){const option=el("option",profile.name);option.value=profile.name;$("tls-profile").append(option)}$("tls-probe").hidden=!["operator","admin"].includes(identity.role)||!tls.length;if(!tls.length)$("tls-result").replaceChildren(el("p","No approved TLS endpoint profiles configured."));
+ $("tls-profile").replaceChildren();for(const profile of tls){const option=el("option",profile.name);option.value=profile.name;$("tls-profile").append(option)}$("predictive-report").hidden=!tls.length;$("tls-probe").hidden=!["operator","admin"].includes(identity.role)||!tls.length;if(!tls.length)$("tls-result").replaceChildren(el("p","No approved TLS endpoint profiles configured."));
  $("kube-profile").replaceChildren();for(const profile of kube){const option=el("option",profile.name+" / "+profile.namespace);option.value=profile.name;$("kube-profile").append(option)}$("kube-read").hidden=!["operator","admin"].includes(identity.role)||!kube.length;if(!kube.length)$("kube-result").replaceChildren(el("p","No approved Kubernetes profiles configured."));
  if(!rows.length)$("final-records").append(el("p","No approved records for this type."));
  for(const row of rows){
@@ -135,6 +139,7 @@ async function finalRefresh(){
    if(kind==="template"){const field=el("input","");field.placeholder="Registered service name";field.setAttribute("aria-label","Registered service name");const download=el("button","Generate scaffold ZIP");download.onclick=safe(async()=>{const response=await fetch("/api/v1/enterprise/operations/scaffold/"+encodeURIComponent(row.name)+"/"+row.version+"/"+encodeURIComponent(field.value),{headers:{"Authorization":"Bearer "+token},cache:"no-store"});if(!response.ok)throw Error("Scaffold rejected");const url=URL.createObjectURL(await response.blob());const link=el("a","");link.href=url;link.download=field.value+".zip";document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});item.append(field,download)}
 
   }
+  if(kind==="finding"){const history=el("button","Verify remediation history");history.onclick=safe(async()=>{const active=token;const result=await api("/operations/finding/"+encodeURIComponent(row.name)+"/history");if(active===token)item.append(el("pre",JSON.stringify(result,null,2)))});item.append(history)}
   if(kind==="slo"||kind==="incident"){const probe=el("button",kind==="slo"?"Calculate observed SLO":"Investigate observed symptoms");probe.onclick=safe(async()=>{const path=kind==="slo"?"/operations/slo-report/"+encodeURIComponent(row.name):"/operations/incident/"+encodeURIComponent(row.name)+"/context";const result=await api(path);item.append(el("pre",JSON.stringify(result,null,2)))});item.append(probe)}
   if(kind==="environment"&&["operator","admin"].includes(identity.role)){
    const profilesForEnvironment=kube.filter(p=>p.namespace===row.payload.environment);
@@ -156,3 +161,7 @@ $("compliance-export").onclick=safe(async()=>{const active=token;const result=aw
 $("kube-read").onsubmit=safe(async()=>{const active=token;const result=await api("/operations/kubernetes/"+encodeURIComponent($("kube-profile").value)+"/"+$("kube-kind").value);if(active===token)$("kube-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
 
 $("engineering-view").onsubmit=safe(async()=>{const active=token;const result=await api("/operations/engineering-workspace/"+encodeURIComponent($("engineering-environment").value));if(active===token)$("engineering-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+
+$("backup-report").onsubmit=safe(async()=>{const active=token;const result=await api("/infra/backup-report/"+encodeURIComponent($("backup-workspace").value));if(active===token)$("backup-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+$("predictive-report").onclick=safe(async()=>{const active=token;const result=await api("/operations/predictive/"+encodeURIComponent($("tls-profile").value));if(active===token)$("predictive-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});
+$("mapping-report").onclick=safe(async()=>{const active=token;const result=await api("/operations/control-mappings");if(active===token)$("mapping-result").replaceChildren(el("pre",JSON.stringify(result,null,2)))});

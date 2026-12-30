@@ -407,3 +407,18 @@ def ansible_apply(runner, source):
         "after_digest": after,
         "before_digest": rec["before_digest"],
     }
+
+
+def verify_convergence(runner):
+    """Re-plan without mutation; exit code 2 is an explicit unverified outcome."""
+    code, _ = runner.command(
+        "terraform",
+        ["plan", "-input=false", "-no-color", "-lock-timeout=5s", "-detailed-exitcode"],
+        allowed=(0, 2),
+    )
+    return {
+        "converged": code == 0,
+        "exit_code": code,
+        "status": "configuration_matches" if code == 0 else "recovery_review_required",
+        "scope": "Actual post-apply local Terraform plan; no automatic recovery.",
+    }

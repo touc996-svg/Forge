@@ -107,7 +107,7 @@ def tls_profiles(token: Token, service: Service):
 @router.get("/tls/{profile}")
 def tls_probe(profile: str, token: Token, service: Service):
     from . import network_security
-    from .governance import fail, scope
+    from .governance import canon, fail, scope, sha
 
     with service.db.transaction() as tx:
         actor = service.auth(tx, token, {"operator", "admin"})
@@ -115,9 +115,14 @@ def tls_probe(profile: str, token: Token, service: Service):
         if not selected:
             fail(404, "Endpoint profile not found")
         service.audit(tx, actor, "network.tls.requested", {"profile": profile})
-    result = network_security.probe(selected)
+    result = {
+        **network_security.probe(selected),
+        "profile_digest": sha(canon(selected)),
+    }
     with service.db.transaction() as tx:
         actor = service.auth(tx, token, {"operator", "admin"})
+        if network_security.profiles(*scope(actor)).get(profile) != selected:
+            fail(409, "Endpoint authorization changed during probe")
         observation = operations.record_probe(tx, actor, service.key, result)
         service.audit(
             tx,
@@ -340,3 +345,39 @@ def environment_drift(name: str, profile: str, token: Token, service: Service):
             },
         )
     return result
+
+
+@router.get("/predictive/{profile}")
+def predictive_report(profile: str, token: Token, service: Service):
+    from . import network_security, predictive
+    from .governance import canon, fail, scope, sha
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        selected = network_security.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Endpoint profile not found")
+        digest = sha(canon(selected))
+        records = operations.rows(tx, actor, service.key, "observation")
+        return predictive.analyze(
+            [r for r in records if r["payload"].get("profile_digest") == digest],
+            profile,
+        )
+
+
+@router.get("/control-mappings")
+def control_mappings(token: Token, service: Service):
+    from . import compliance_mapping
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return compliance_mapping.report(tx, actor, service.key)
+
+
+@router.get("/finding/{name}/history")
+def finding_history(name: str, token: Token, service: Service):
+    from . import finding_history as findings
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token)
+        return findings.history(tx, actor, service.key, name)

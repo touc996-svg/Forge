@@ -26,6 +26,8 @@ KINDS = {
     "deployment",
     "observation",
     "terraform-policy",
+    "backup-policy",
+    "control-mapping",
 }
 ACTIONS = {"operations." + kind for kind in KINDS - {"observation"}}
 STAGES = {"development", "staging", "production"}
@@ -62,6 +64,14 @@ def validate(kind, params):
         from .terraform_policy import validate as validate_policy
 
         validate_policy(data)
+    elif kind == "backup-policy":
+        from .backup_policy import validate as validate_backup
+
+        validate_backup(data)
+    elif kind == "control-mapping":
+        from .compliance_mapping import validate as validate_mapping
+
+        validate_mapping(data)
     elif kind == "service":
         exact(data, {"owner", "dependencies", "documentation", "lifecycle"})
         identifier(data["owner"])
@@ -217,10 +227,20 @@ def write(tx, actor, key, kind, params):
     if params["base_version"] != base:
         fail(409, "Stale operational record revision")
     if kind == "terraform-policy" and tx.one(
-        "SELECT id FROM infra_jobs WHERE tenant=? AND project=? AND workspace=? AND action='terraform.apply' AND status='running'",
+        "SELECT id FROM infra_jobs WHERE tenant=? AND project=? AND workspace=? AND action IN ('terraform.apply','terraform.remediate') AND status='running'",
         (*scope(actor), params["name"]),
     ):
         fail(409, "Cannot revise policy while a workspace apply is running")
+    if kind == "control-mapping":
+        from .compliance_mapping import check_references
+
+        check_references(tx, actor, key, params["data"])
+    # Serialize policy revisions against restore jobs from this source workspace.
+    if kind == "backup-policy" and tx.one(
+        "SELECT r.id FROM infra_jobs r JOIN infra_jobs b ON r.source_id=b.id WHERE r.tenant=? AND r.project=? AND b.tenant=r.tenant AND b.project=r.project AND b.workspace=? AND r.action='terraform.restore' AND r.status='running'",
+        (*scope(actor), params["name"]),
+    ):
+        fail(409, "Cannot revise retention during an active restore")
     if kind == "service":
         existing = tx.one(
             "SELECT id FROM catalog WHERE tenant=? AND project=? AND name=?",

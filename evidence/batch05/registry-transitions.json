@@ -1,0 +1,166 @@
+{
+  "baseline_user_commit": "a044ada",
+  "transitions": [
+    {
+      "id": "FORGE-0114",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0176",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0180",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml"
+      ]
+    },
+    {
+      "id": "FORGE-0211",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/remediation.json"
+      ]
+    },
+    {
+      "id": "FORGE-0212",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/remediation.json"
+      ]
+    },
+    {
+      "id": "FORGE-0213",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/remediation.json"
+      ]
+    },
+    {
+      "id": "FORGE-0214",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/remediation.json"
+      ]
+    },
+    {
+      "id": "FORGE-0215",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/remediation.json"
+      ]
+    },
+    {
+      "id": "FORGE-0221",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/tls-prediction.json"
+      ]
+    },
+    {
+      "id": "FORGE-0222",
+      "path": [
+        "specified",
+        "implemented_unverified"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/tls-prediction.json"
+      ]
+    },
+    {
+      "id": "FORGE-0224",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/tls-prediction.json"
+      ]
+    },
+    {
+      "id": "FORGE-0225",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml",
+        "evidence/batch05/tls-prediction.json"
+      ]
+    },
+    {
+      "id": "FORGE-0247",
+      "path": [
+        "specified",
+        "implemented_unverified",
+        "local_acceptance_passed"
+      ],
+      "evidence": [
+        "evidence/batch05/targeted.xml"
+      ]
+    }
+  ],
+  "before": {
+    "blocked_external": 20,
+    "implemented_unverified": 80,
+    "specified": 67,
+    "local_acceptance_passed": 83
+  },
+  "after": {
+    "blocked_external": 20,
+    "implemented_unverified": 83,
+    "specified": 54,
+    "local_acceptance_passed": 93
+  }
+}
