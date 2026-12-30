@@ -1720,18 +1720,24 @@
               "name": "Publish artifacts to authorized registries.",
               "feature": 12,
               "domain": 3,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/dev_leases.py"
+              ],
+              "entry_point": "POST /plans (artifact.publish), GET /operations/local-artifacts/{name}/{version}/archive",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker",
                 "artifact registry"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_actual_workspace_and_artifact_lifecycle"
+              ],
               "acceptance_criteria": "Publish artifacts to authorized registries. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Actual local immutable ZIP registry; not OCI or external registries."
             },
             {
               "id": "FORGE-0060",
@@ -1830,18 +1836,24 @@
               "name": "Enforce environment-specific approval gates.",
               "feature": 13,
               "domain": 3,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/governance.py"
+              ],
+              "entry_point": "POST /plans/{id}/approve",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "CI/CD",
                 "artifact registry"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_staging_requires_independent_admin"
+              ],
               "acceptance_criteria": "Enforce environment-specific approval gates. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "local_acceptance_passed",
+              "known_limitations": "Development/staging only; staging independent administrator required; production execution blocked."
             },
             {
               "id": "FORGE-0064",
@@ -2190,17 +2202,23 @@
               "name": "Track node resource utilization.",
               "feature": 15,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/kube_read.py"
+              ],
+              "entry_point": "GET /operations/kube-metrics/{profile}",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Kubernetes API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_kube_fixture_bounded_logs_and_metrics"
+              ],
               "acceptance_criteria": "Track node resource utilization. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Metrics API quantities; no live metrics-server validation or node capacity percentage."
             },
             {
               "id": "FORGE-0075",
@@ -2315,17 +2333,23 @@
               "name": "Retrieve workload logs.",
               "feature": 16,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/kube_read.py"
+              ],
+              "entry_point": "GET /operations/kube-logs/{profile}/{pod}/{container}",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Kubernetes API"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_kube_fixture_bounded_logs_and_metrics"
+              ],
               "acceptance_criteria": "Retrieve workload logs. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Bounded log metadata and classified severity; raw messages omitted; fixture validation only."
             },
             {
               "id": "FORGE-0079",
@@ -2539,85 +2563,115 @@
               "name": "Discover authorized container instances.",
               "feature": 18,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py"
+              ],
+              "entry_point": "POST /infra/jobs (container.inspect)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker Engine"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_container_fixture_security_and_scope"
+              ],
               "acceptance_criteria": "Discover authorized container instances. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Docker CLI scope and immutable ID allowlist; live Docker acceptance pending."
             },
             {
               "id": "FORGE-0087",
               "name": "Start and stop approved containers.",
               "feature": 18,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py"
+              ],
+              "entry_point": "POST /infra/jobs (container.start / container.stop)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker Engine"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_container_fixture_stale_review_veto"
+              ],
               "acceptance_criteria": "Start and stop approved containers. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Approved lifecycle with pre/post checks; live Docker acceptance pending; use dedicated daemon to avoid out-of-band races."
             },
             {
               "id": "FORGE-0088",
               "name": "Inspect runtime configurations.",
               "feature": 18,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py"
+              ],
+              "entry_point": "POST /infra/jobs (container.inspect)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker Engine"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_container_fixture_security_and_scope"
+              ],
               "acceptance_criteria": "Inspect runtime configurations. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Normalized inspection and config digest; fixture validation only."
             },
             {
               "id": "FORGE-0089",
               "name": "Monitor container resource utilization.",
               "feature": 18,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py"
+              ],
+              "entry_point": "POST /infra/jobs (container.inspect)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker Engine"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_container_fixture_security_and_scope"
+              ],
               "acceptance_criteria": "Monitor container resource utilization. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "One-shot CPU and memory stats; live runtime unavailable here."
             },
             {
               "id": "FORGE-0090",
               "name": "Enforce runtime security restrictions.",
               "feature": 18,
               "domain": 4,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/container_runtime.py"
+              ],
+              "entry_point": "POST /infra/jobs (container.start)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "Docker Engine"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_container_fixture_stale_review_veto"
+              ],
               "acceptance_criteria": "Enforce runtime security restrictions. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Local restrictive startup veto; Docker runtime acceptance pending; no general sandbox attestation."
             }
           ]
         },
@@ -5591,17 +5645,23 @@
               "name": "Detect underutilized compute resources.",
               "feature": 41,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/capacity_advice.py"
+              ],
+              "entry_point": "GET /operations/capacity-advice/{profile}",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "metrics and billing observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_capacity_advice_from_scoped_file"
+              ],
               "acceptance_criteria": "Detect underutilized compute resources. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Bounded CPU/memory sample heuristic; synthetic source test; no live telemetry producer certification."
             },
             {
               "id": "FORGE-0202",
@@ -5625,17 +5685,23 @@
               "name": "Recommend rightsizing using observed metrics.",
               "feature": 41,
               "domain": 10,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/capacity_advice.py"
+              ],
+              "entry_point": "GET /operations/capacity-advice/{profile}",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "metrics and billing observations"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_capacity_advice_from_scoped_file"
+              ],
               "acceptance_criteria": "Recommend rightsizing using observed metrics. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Advisory reduction limit only, not executable provider sizing; synthetic source test."
             },
             {
               "id": "FORGE-0204",
@@ -6452,18 +6518,24 @@
               "name": "Request isolated development environments.",
               "feature": 47,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/dev_leases.py"
+              ],
+              "entry_point": "POST /plans (dev.lease)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "approved templates",
                 "local provisioner"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_actual_workspace_and_artifact_lifecycle"
+              ],
               "acceptance_criteria": "Request isolated development environments. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Scoped downloadable source workspace; no isolated running runtime."
             },
             {
               "id": "FORGE-0234",
@@ -6498,18 +6570,24 @@
               "name": "Provision approved environments with lease expiration and cleanup.",
               "feature": 47,
               "domain": 12,
-              "implementation_files": [],
-              "entry_point": null,
-              "authorization": "Deny by default; detailed action scope pending",
+              "implementation_files": [
+                "portal/forge-api/app/dev_leases.py"
+              ],
+              "entry_point": "POST /plans (dev.lease / dev.release)",
+              "authorization": "Tenant/project scope; operator/admin; mutation requires approved signed request where applicable.",
               "external_dependencies": [
                 "approved templates",
                 "local provisioner"
               ],
-              "tests": [],
+              "tests": [
+                "portal/forge-api/tests/test_closeout.py::test_workspace_release_and_tampering"
+              ],
               "acceptance_criteria": "Provision approved environments with lease expiration and cleanup. Demonstrate actual execution and independently check the observed result.",
-              "evidence": [],
-              "status": "specified",
-              "known_limitations": "Not accepted in this implementation increment."
+              "evidence": [
+                "evidence/closeout/targeted.xml"
+              ],
+              "status": "implemented_unverified",
+              "known_limitations": "Actual lease expiry and logical archive deletion on request; not automated runtime teardown or backup erasure."
             }
           ]
         },

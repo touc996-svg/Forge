@@ -130,3 +130,16 @@ def validate_cloud_profile(name: str, token: Token, service: Service):
             "identity_verified": False,
             "provider_called": False,
         }
+
+
+@router.get("/container-profiles")
+def container_profiles(token: Token, service: Service):
+    from . import container_runtime
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        return [
+            {"name": name, "allowed_containers": len(profile["containers"])}
+            for name, profile in container_runtime.profiles(*scope(actor)).items()
+        ]

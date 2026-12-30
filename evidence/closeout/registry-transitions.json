@@ -1,0 +1,102 @@
+{
+  "baseline": "Mac b0ea079; reconstructed from matching delivered patch",
+  "counts": {
+    "blocked_external": 20,
+    "implemented_unverified": 105,
+    "local_acceptance_passed": 100,
+    "specified": 25
+  },
+  "transitions": [
+    {
+      "id": "FORGE-0059",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "limitations": "Actual local immutable ZIP registry; not OCI or external registries."
+    },
+    {
+      "id": "FORGE-0063",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "local_acceptance_passed",
+      "limitations": "Development/staging only; staging independent administrator required; production execution blocked."
+    },
+    {
+      "id": "FORGE-0074",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Metrics API quantities; no live metrics-server validation or node capacity percentage."
+    },
+    {
+      "id": "FORGE-0078",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Bounded log metadata and classified severity; raw messages omitted; fixture validation only."
+    },
+    {
+      "id": "FORGE-0086",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Docker CLI scope and immutable ID allowlist; live Docker acceptance pending."
+    },
+    {
+      "id": "FORGE-0087",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Approved lifecycle with pre/post checks; live Docker acceptance pending; use dedicated daemon to avoid out-of-band races."
+    },
+    {
+      "id": "FORGE-0088",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Normalized inspection and config digest; fixture validation only."
+    },
+    {
+      "id": "FORGE-0089",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "One-shot CPU and memory stats; live runtime unavailable here."
+    },
+    {
+      "id": "FORGE-0090",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Local restrictive startup veto; Docker runtime acceptance pending; no general sandbox attestation."
+    },
+    {
+      "id": "FORGE-0201",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Bounded CPU/memory sample heuristic; synthetic source test; no live telemetry producer certification."
+    },
+    {
+      "id": "FORGE-0203",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Advisory reduction limit only, not executable provider sizing; synthetic source test."
+    },
+    {
+      "id": "FORGE-0233",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Scoped downloadable source workspace; no isolated running runtime."
+    },
+    {
+      "id": "FORGE-0235",
+      "before": "specified",
+      "reviewed_intermediate": "implemented_unverified",
+      "after": "implemented_unverified",
+      "limitations": "Actual lease expiry and logical archive deletion on request; not automated runtime teardown or backup erasure."
+    }
+  ]
+}

@@ -59,8 +59,10 @@ def exact(params, keys):
 
 
 def validate(action, params):
-    from . import durable, finance, network_security, operations, topology
+    from . import dev_leases, durable, finance, network_security, operations, topology
 
+    if action in dev_leases.ACTIONS:
+        return dev_leases.validate(action, params)
     if action == "network.route.evaluate":
         return topology.validate_network(params)
     if action in finance.ACTIONS:
@@ -138,8 +140,10 @@ def validate(action, params):
 
 def effect(tx, actor, plan, params, key=None):
     action = plan["action"]
-    from . import durable, finance, network_security, operations, topology
+    from . import dev_leases, durable, finance, network_security, operations, topology
 
+    if action in dev_leases.ACTIONS:
+        return dev_leases.effect(tx, actor, key, action, params, plan)
     if action == "network.route.evaluate":
         return topology.proposal(params)
     if action in finance.ACTIONS:
@@ -514,6 +518,8 @@ class Governance:
             if verb == "approve":
                 if plan["status"] != "pending" or plan["requester"] == actor["id"]:
                     fail(409, "Independent approver and pending plan required")
+                if plan["environment"] == "staging" and actor["role"] != "admin":
+                    fail(403, "Staging requires independent administrator approval")
                 expires = min(plan["expires"], now() + 300)
                 signature = self.approval_signature(plan, actor["id"], expires)
                 tx.execute(
@@ -542,6 +548,9 @@ class Governance:
                     or approver["revoked"]
                     or approver["role"] not in ("admin", "approver")
                     or plan["approver"] == actor["id"]
+                    or (
+                        plan["environment"] == "staging" and approver["role"] != "admin"
+                    )
                 ):
                     fail(403, "Approver no longer authorized")
                 if not hmac.compare_digest(

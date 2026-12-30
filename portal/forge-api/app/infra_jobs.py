@@ -12,6 +12,7 @@ from pathlib import Path
 from . import (
     backup_policy,
     cloud_read,
+    container_runtime,
     infra_local,
     infra_modules,
     remediation,
@@ -20,12 +21,20 @@ from . import (
 from .governance import canon, exact, fail, identifier, now, scope, sha
 from .infra_runner import Cancelled, InfraError, Runner
 
-READ = {"terraform.plan", "terraform.backup", "ansible.check", "cloud.discover"}
+READ = {
+    "terraform.plan",
+    "terraform.backup",
+    "ansible.check",
+    "cloud.discover",
+    "container.inspect",
+}
 MUTATIONS = {
     "terraform.apply": "terraform.plan",
     "terraform.remediate": "terraform.plan",
     "terraform.restore": "terraform.backup",
     "ansible.apply": "ansible.check",
+    "container.start": "container.inspect",
+    "container.stop": "container.inspect",
 }
 TERMINAL = {"succeeded", "failed", "cancelled", "interrupted"}
 IMMUTABLE = (
@@ -161,6 +170,13 @@ class Jobs:
                     fail(422, "Provide at most 8 KiB of non-secret configuration")
             elif action == "terraform.backup":
                 exact(parameters, set())
+            elif action == "container.inspect":
+                exact(parameters, {"profile"})
+                name = identifier(parameters["profile"])
+                p = container_runtime.profiles(*scope(actor)).get(name)
+                if not p:
+                    fail(403, "No approved local container profile")
+                parameters = {"profile": name, "profile_digest": sha(canon(p))}
             elif action == "cloud.discover":
                 exact(parameters, {"profile"})
                 name = identifier(parameters["profile"])
@@ -171,7 +187,13 @@ class Jobs:
                 # Bind scope configuration (not credentials) to request.
                 parameters = {"profile": name, "profile_digest": sha(canon(p))}
             else:
-                exact(parameters, {"source_id"})
+                exact(
+                    parameters,
+                    {"source_id", "container_id"}
+                    if action in container_runtime.MUTATIONS
+                    else {"source_id"},
+                )
+                container_id = parameters.get("container_id")
                 source_id = parameters["source_id"]
                 if not isinstance(source_id, str) or not re.fullmatch(
                     r"[a-f0-9]{32}", source_id
@@ -201,6 +223,12 @@ class Jobs:
                     "source_id": source_id,
                     "source_result_digest": sha(canon(data)),
                 }
+                if action in container_runtime.MUTATIONS:
+                    if not isinstance(container_id, str) or not any(
+                        r["id"] == container_id for r in data["containers"]
+                    ):
+                        fail(404, "Container not in reviewed inventory")
+                    parameters["container_id"] = container_id
                 if action == "terraform.remediate":
                     parameters["remediation"] = reviewed_remediation
             row = {
@@ -532,6 +560,25 @@ class Jobs:
                 result = infra_local.tf_backup(runner, row, self.g.key)
             elif action == "ansible.check":
                 result = infra_local.ansible_check(runner, row, params)
+            elif action == "container.inspect":
+                p = container_runtime.resolve(
+                    *scope(row), params["profile"], params["profile_digest"]
+                )
+                result = container_runtime.read(runner, p)
+            elif action in container_runtime.MUTATIONS:
+                reviewed = self.source(row)["result"]
+                p = container_runtime.resolve(
+                    *scope(row), reviewed["profile"], reviewed["profile_digest"]
+                )
+                cid = params["container_id"]
+                before = next(
+                    (r for r in reviewed["containers"] if r["id"] == cid), None
+                )
+                if not before:
+                    raise InfraError("Reviewed container missing")
+                result = container_runtime.change(
+                    runner, p, cid, before, action.split(".")[1]
+                )
             elif action == "cloud.discover":
                 p = cloud_read.profiles(*scope(row)).get(params["profile"])
                 if not p or sha(canon(p)) != params["profile_digest"]:

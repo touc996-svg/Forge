@@ -509,3 +509,137 @@ def repository_secret_scan(profile: str, token: Token, service: Service):
             },
         )
         return result
+
+
+@router.get("/kube-metrics/{profile}")
+def kubernetes_metrics(profile: str, token: Token, service: Service):
+    from . import kube_read
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = kube_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Kubernetes profile not authorized")
+        service.audit(tx, actor, "kubernetes.metrics.requested", {"profile": profile})
+    return kube_read.node_metrics(selected)
+
+
+@router.get("/kube-logs/{profile}/{pod}/{container}")
+def kubernetes_logs(
+    profile: str,
+    pod: str,
+    container: str,
+    token: Token,
+    service: Service,
+    tail: int = 50,
+):
+    from . import kube_read
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"}, True)
+        selected = kube_read.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Kubernetes profile not authorized")
+        service.audit(
+            tx,
+            actor,
+            "kubernetes.logs.requested",
+            {"profile": profile, "pod": pod, "container": container},
+        )
+    return kube_read.workload_logs(selected, pod, container, tail)
+
+
+@router.get("/dev-leases")
+def dev_lease_list(token: Token, service: Service):
+    from . import dev_leases
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        dev_leases.sweep(tx, actor, service.key)
+        return [
+            dev_leases.public(dev_leases.verify(service.key, row))
+            for row in tx.all(
+                "SELECT * FROM dev_leases WHERE tenant=? AND project=? ORDER BY created DESC,id LIMIT 200",
+                scope(actor),
+            )
+        ]
+
+
+@router.get("/dev-leases/{lease_id}/archive")
+def dev_lease_archive(lease_id: str, token: Token, service: Service):
+    from fastapi.responses import Response
+
+    from . import dev_leases
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        row = dev_leases.get(tx, actor, service.key, lease_id)
+        data = dev_leases.source_bytes(row)
+        service.audit(
+            tx,
+            actor,
+            "dev.archive.downloaded",
+            {"id": lease_id, "digest": row["digest"]},
+        )
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": "attachment; filename=forge-workspace.zip",
+        },
+    )
+
+
+@router.get("/local-artifacts")
+def local_artifacts(token: Token, service: Service):
+    from . import dev_leases
+    from .governance import scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        return [
+            dev_leases.public(dev_leases.verify(service.key, row))
+            for row in tx.all(
+                "SELECT * FROM local_artifacts WHERE tenant=? AND project=? ORDER BY created DESC,name LIMIT 200",
+                scope(actor),
+            )
+        ]
+
+
+@router.get("/local-artifacts/{name}/{version}/archive")
+def local_artifact_archive(name: str, version: str, token: Token, service: Service):
+    from fastapi.responses import Response
+
+    from . import dev_leases
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        data = dev_leases.artifact_data(tx, actor, service.key, name, version)
+        service.audit(
+            tx, actor, "artifact.downloaded", {"name": name, "version": version}
+        )
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": "attachment; filename=forge-artifact.zip",
+        },
+    )
+
+
+@router.get("/capacity-advice/{profile}")
+def capacity_advice(profile: str, token: Token, service: Service):
+    from . import capacity_advice, evidence_sources
+    from .governance import fail, scope
+
+    with service.db.transaction() as tx:
+        actor = service.auth(tx, token, {"operator", "admin"})
+        selected = evidence_sources.profiles(*scope(actor)).get(profile)
+        if not selected:
+            fail(404, "Evidence profile not authorized")
+    return capacity_advice.recommend(evidence_sources.observations(selected))

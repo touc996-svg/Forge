@@ -94,7 +94,7 @@ def profiles(tenant, project):
     return result
 
 
-def fetch(profile, path):
+def fetch(profile, path, *, text=False):
     token = os.getenv(profile["credential_env"])
     if not token or len(token) > 8192 or "\n" in token or "\r" in token:
         fail(503, "Kubernetes credential unavailable")
@@ -110,17 +110,18 @@ def fetch(profile, path):
                 path,
                 headers={
                     "Authorization": "Bearer " + token,
-                    "Accept": "application/json",
+                    "Accept": "text/plain" if text else "application/json",
                     "User-Agent": "FORGE-read-only",
                 },
             )
             response = connection.getresponse()
             if response.status != 200:
                 fail(502, "Kubernetes denied discovery or returned an error")
-            body = response.read(4 * 1024 * 1024 + 1)
-            if len(body) > 4 * 1024 * 1024:
+            limit = 65536 if text else 4 * 1024 * 1024
+            body = response.read(limit + 1)
+            if len(body) > limit:
                 fail(502, "Kubernetes response too large")
-            return json.loads(body)
+            return body.decode("utf-8", errors="replace") if text else json.loads(body)
         finally:
             connection.close()
     except (OSError, ValueError, http.client.HTTPException):
@@ -202,4 +203,111 @@ def discovery(profile, kind):
         "resource_version": data["metadata"].get("resourceVersion"),
         "more": bool(data["metadata"].get("continue")),
         "items": rows,
+    }
+
+
+def node_metrics(profile):
+    if not profile["cluster_read"]:
+        fail(403, "Cluster metrics not authorized")
+    data = fetch(profile, "/apis/metrics.k8s.io/v1beta1/nodes?limit=100")
+    if (
+        not isinstance(data, dict)
+        or not isinstance(data.get("items"), list)
+        or len(data["items"]) > 100
+    ):
+        fail(502, "Malformed or oversized node metrics")
+    rows = []
+    for item in data["items"]:
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("metadata"), dict)
+            or not isinstance(item.get("usage"), dict)
+        ):
+            fail(502, "Malformed node metric")
+        # Preserve Kubernetes quantity units; do not fabricate percent without capacity.
+        name = item["metadata"].get("name")
+        cpu, memory = item["usage"].get("cpu"), item["usage"].get("memory")
+        if (
+            not isinstance(name, str)
+            or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,252}", name)
+            or not isinstance(cpu, str)
+            or not re.fullmatch(r"[0-9]{1,18}(?:n|u|m)?", cpu)
+            or not isinstance(memory, str)
+            or not re.fullmatch(r"[0-9]{1,18}(?:Ki|Mi|Gi|Ti)?", memory)
+        ):
+            fail(502, "Unsupported Kubernetes metric quantity")
+        timestamp, window = item.get("timestamp"), item.get("window")
+        if (
+            not isinstance(timestamp, str)
+            or not re.fullmatch(r"[0-9TZ:.-]{10,40}", timestamp)
+            or not isinstance(window, str)
+            or not re.fullmatch(r"[0-9.]{1,16}s", window)
+        ):
+            fail(502, "Invalid metrics timestamp/window")
+        rows.append(
+            {
+                "name": name,
+                "cpu_quantity": cpu,
+                "memory_quantity": memory,
+                "timestamp": timestamp,
+                "window": window,
+            }
+        )
+    return {
+        "profile": profile["name"],
+        "observed_at": now(),
+        "items": rows,
+        "scope": "Metrics API quantities; no utilization percent without node capacity",
+    }
+
+
+def workload_logs(profile, pod, container, tail):
+    if (
+        not isinstance(pod, str)
+        or not re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,252}", pod)
+        or not isinstance(container, str)
+        or not NAMESPACE.fullmatch(container)
+        or type(tail) is not int
+        or not 1 <= tail <= 200
+    ):
+        fail(422, "Invalid bounded pod log request")
+    namespace = quote(profile["namespace"], safe="")
+    resource = fetch(
+        profile, f"/api/v1/namespaces/{namespace}/pods/{quote(pod, safe='')}"
+    )
+    meta = resource.get("metadata", {})
+    if (
+        meta.get("namespace") != profile["namespace"]
+        or meta.get("name") != pod
+        or container
+        not in [c.get("name") for c in resource.get("spec", {}).get("containers", [])]
+    ):
+        fail(403, "Workload identity outside profile")
+    data = fetch(
+        profile,
+        f"/api/v1/namespaces/{namespace}/pods/{quote(pod, safe='')}/log?container={quote(container, safe='')}&tailLines={tail}&limitBytes=65536&timestamps=true",
+        text=True,
+    )
+    # Do not return arbitrary application messages that could contain credentials.
+    rows = []
+    for line in data.splitlines()[-tail:]:
+        parts = line.split(" ", 1)
+        if len(parts) != 2:
+            continue
+        stamp, message = parts
+        if not re.fullmatch(r"[0-9TZ:.-]{10,40}", stamp):
+            continue
+        level = "unknown"
+        for candidate in ("critical", "error", "warning", "info", "debug"):
+            if re.search(r"\b" + candidate + r"\b", message, re.IGNORECASE):
+                level = candidate
+                break
+        rows.append({"timestamp": stamp, "level": level})
+    return {
+        "profile": profile["name"],
+        "namespace": profile["namespace"],
+        "pod": pod,
+        "container": container,
+        "lines": rows,
+        "scope": "actual bounded Kubernetes log retrieval with message bodies omitted",
     }

@@ -8,6 +8,9 @@ const samples = {
   "network.route.evaluate": {networks:[{name:"internal",cidr:"10.0.0.0/24"}],routes:[{network:"internal",destination:"10.1.0.0/24",next_hop:"10.0.0.1"}]},
   "finance.reserve": {name:"planning-demo",quantity:1,unit_cents:0,rate_source_digest:"",ttl_seconds:600},
   "finance.release": {name:"planning-demo"},
+  "dev.lease": {name:"demo-app",template:"",version:1,digest:"",ttl_seconds:600},
+  "dev.release": {id:""},
+  "artifact.publish": {id:"",name:"demo-app",version:"v1",digest:""},
   "finance.reconcile": {name:"planning-demo",cost_record:"",cost_digest:""},
   "network.check": {cidrs:["10.0.0.0/24","10.0.1.0/24"]},
   "artifact.digest": {content:"synthetic artifact"},
@@ -57,7 +60,10 @@ const infraSamples={
  "terraform.apply":{source_id:""},
  "terraform.remediate":{source_id:""},
  "terraform.restore":{source_id:""},
- "ansible.apply":{source_id:""}
+ "ansible.apply":{source_id:""},
+ "container.inspect":{profile:"approved-local"},
+ "container.start":{source_id:"",container_id:""},
+ "container.stop":{source_id:"",container_id:""}
 };
 $("infra-action").onchange=()=>{$("infra-params").value=JSON.stringify(infraSamples[$("infra-action").value],null,2)};
 $("infra-action").onchange();
