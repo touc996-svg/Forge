@@ -5,6 +5,45 @@ FORGE is a local-first Internal Developer Platform designed to standardize
 software delivery, automate infrastructure operations, enforce security
 guardrails, and improve developer experience.
 
+## Current release candidate — Enterprise closeout
+
+FORGE is an independently developed, local-first internal developer platform for governed infrastructure execution, DevSecOps, platform engineering, and operational recovery. Its tenant-scoped FastAPI workspace connects approval-bound execution, policy evaluation, evidence collection, and infrastructure automation.
+
+| Capability or verification | Latest recorded evidence |
+|---|---|
+| Engineering domains / feature definitions | 13 / 50 |
+| Capability definitions | 250 |
+| Locally accepted capabilities | 111 |
+| Implemented, pending independent acceptance | 119 |
+| Blocked by external dependencies | 20 |
+| Integrated local regression run | 461 passed, 5 skipped, 0 failed |
+| Release integrity and CVE gate tests | 18 passed (includes four added OCI identity tests) |
+| Local ARM64 release image | Healthy; zero HIGH/CRITICAL findings in the recorded full Trivy scan |
+| Release integrity | CycloneDX SBOM, OCI descriptor chain, file hashes, Ed25519 signature and build provenance verified |
+
+The signed local release candidate is bound to source commit [`79f41ff`](https://github.com/touc996-svg/forge-devops-platform/commit/79f41ffe052118d3ffbd6b8691b2ce1707f93844). The integrated suite was recorded before the four additional OCI tests; those tests were validated separately.
+
+### Engineering highlights
+
+- Governed Terraform and Ansible execution with independent approvals, persistent jobs, drift checks, and encrypted state protection.
+- Tenant-scoped authentication, role-based access, PostgreSQL isolation controls, and tamper-evident audit records.
+- Kubernetes/Helm control-plane workflows, local GitOps, progressive delivery, and rollback validation.
+- Prometheus, Grafana, OpenTelemetry, recovery drills, operational evidence, and predictive operations.
+- Hardened non-root Alpine API container, strict unfiltered vulnerability gating, and content-addressed signed release verification.
+- Scoped multi-cloud adapters and provider actions; authenticated live provider acceptance is still pending.
+
+### Evidence and limitations
+
+- [Engineering closeout report](docs/ENTERPRISE-FINAL-CLOSEOUT.md)
+- [Capability audit](evidence/final-closeout/capability-audit.json)
+- [Capability registry](portal/forge-api/app/data/registry.json)
+- [Local release candidate procedure](scripts/build_release_candidate.sh)
+- [Acceptance gate](scripts/acceptance_gate.py)
+
+![FORGE workspace](evidence/final-closeout/browser/workspace-1440.png)
+
+The local release-image scan is a point-in-time result for the signed ARM64 candidate, not a warranty of security. AMD64, live cloud provider acceptance and production publishing remain separate gates. This repository is a portfolio engineering project, not a claim of completed production deployment.
+
 ## Platform Objectives
 
 - Developer self-service portal
@@ -19,7 +58,7 @@ guardrails, and improve developer experience.
 - SLOs, backup and disaster recovery
 - Resource and cost governance
 
-## Technology Stack
+## Technology Stack (architecture and integration targets)
 
 | Domain | Technology |
 |---|---|
@@ -40,7 +79,7 @@ guardrails, and improve developer experience.
 | Logs | Loki |
 | Tracing | OpenTelemetry / Tempo |
 
-## Current Implementation
+## Historical implementation milestones
 
 ### Batch 1 — Foundation
 - Initial FastAPI platform API
